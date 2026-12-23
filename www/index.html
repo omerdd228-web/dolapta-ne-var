@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dolapta Ne Var? — Mutfak & Market Yardımcısı</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #ffffff;
+      --surface-soft: #f2ece3;
+      --text: #1e2420;
+      --muted: #656e67;
+      --primary: #2d5a3d;
+      --primary-soft: #e6f0e9;
+      --accent: #cc6b43;
+      --accent-soft: #faece5;
+      --amber: #b87c19;
+      --amber-soft: #fcf3df;
+      --border: #e6dfd5;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(30, 36, 32, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(250, 246, 240, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(45, 90, 61, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .header-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Main Content */
+    .content {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    /* Inputs & Chips */
+    .search-input, .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus, .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-accent:hover { filter: brightness(1.06); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Pantry Categories */
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .cat-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ing-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .ing-chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(45, 90, 61, 0.22);
+    }
+
+    .sticky-cta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Recipe Cards */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(30, 36, 32, 0.1);
+    }
+
+    .recipe-banner {
+      padding: 16px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #efe7d8 0%, #e4d8c3 100%);
+      position: relative;
+    }
+
+    .recipe-banner.ready {
+      background: linear-gradient(135deg, #e1f0e5 0%, #cde6d4 100%);
+    }
+
+    .recipe-emoji {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .recipe-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .match-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .match-badge.full {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .fav-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0,0,0,0.06);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .recipe-body {
+      padding: 12px 14px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .recipe-name {
+      font-size: 1.03rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .recipe-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .missing-line {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .missing-line.ready {
+      color: var(--primary);
+    }
+
+    /* Market List */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .market-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .market-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .market-item:last-child {
+      border-bottom: none;
+    }
+
+    .market-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .market-item.checked .check-circle {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .market-item.checked .market-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .market-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .market-source {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Weekly Planner */
+    .plan-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .plan-day {
+      font-weight: 800;
+      font-size: 0.88rem;
+      min-width: 82px;
+      color: var(--primary);
+    }
+
+    .plan-select {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-inner {
+      max-width: 780px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn .ic { font-size: 1.25rem; line-height: 1; }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      right: 22%;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: none;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    .nav-badge.show { display: grid; }
+
+    /* Modal (Recipe Detail & Cook Mode) */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(20, 24, 21, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; }
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: fadeUp 0.24s ease;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .serving-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin: 12px 0;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .ing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .ing-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ing-status.have { background: var(--primary-soft); color: var(--primary); }
+    .ing-status.miss { background: var(--accent-soft); color: var(--accent); }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Cook Mode Timer Box */
+    .timer-box {
+      background: var(--primary-soft);
+      border: 1px solid rgba(45, 90, 61, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .timer-display {
+      font-size: 2.1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 60;
+      background: var(--text);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">🥘</div>
+        <div>
+          <h1 class="brand-title">Dolapta Ne Var?</h1>
+          <p class="brand-sub">Hesapsız • Reklamsız • Çevrimdışı Mutfak</p>
+        </div>
+      </div>
+      <div class="header-pill" id="headerCount">0 malzeme</div>
+    </header>
+
+    <main class="content">
+      <!-- 1. DOLABIM -->
+      <section class="view active" id="viewPantry">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Elimde Ne Var?</h2>
+            <p class="section-sub">Evdeki malzemelere dokun, sana hemen ne pişirebileceğini çıkaralım.</p>
+          </div>
+        </div>
+
+        <input class="search-input" id="ingSearch" type="search" placeholder="Malzeme ara... (ör. yumurta, domates, makarna)" />
+
+        <div class="quick-row">
+          <button class="btn-ghost" id="btnPresetStudent" type="button">🎓 Öğrenci Evi</button>
+          <button class="btn-ghost" id="btnPresetBasic" type="button">🧺 Temel Kiler</button>
+          <button class="btn-ghost" id="btnClearPantry" type="button">✕ Temizle</button>
+        </div>
+
+        <div id="pantryCategories"></div>
+
+        <div class="sticky-cta">
+          <button class="btn-primary" id="btnGoRecipes" type="button">Ne Pişirebilirim? →</button>
+        </div>
+      </section>
+
+      <!-- 2. TARİFLER -->
+      <section class="view" id="viewRecipes">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Önerilen Tarifler</h2>
+            <p class="section-sub" id="recipesSummary">Dolabındaki malzemelere göre en uyumlu yemekler üstte.</p>
+          </div>
+        </div>
+
+        <div class="quick-row" id="filterRow">
+          <button class="btn-ghost active" data-filter="all" type="button">Tümü</button>
+          <button class="btn-ghost" data-filter="fast" type="button">⚡ 20 Dk Altı</button>
+          <button class="btn-ghost" data-filter="budget" type="button">💸 Bütçe Dostu</button>
+          <button class="btn-ghost" data-filter="veg" type="button">🌿 Et Siz</button>
+          <button class="btn-ghost" data-filter="fav" type="button">♥ Favoriler</button>
+        </div>
+
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </section>
+
+      <!-- 3. MARKET LİSTESİ -->
+      <section class="view" id="viewMarket">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Market Listesi</h2>
+            <p class="section-sub">Aldıklarını işaretle, tek dokunuşla dolabına aktar.</p>
+          </div>
+        </div>
+
+        <div class="add-row">
+          <input class="text-input" id="marketInput" type="text" placeholder="Elle ürün ekle... (ör. ekmek, zeytin)" />
+          <button class="btn-primary" id="btnAddMarket" type="button">+ Ekle</button>
+        </div>
+
+        <div class="quick-row">
+          <button class="btn-ghost" id="btnMoveToPantry" type="button">✓ Alınanları Dolabıma Aktar</button>
+          <button class="btn-ghost" id="btnCopyMarket" type="button">📋 Listeyi Kopyala</button>
+          <button class="btn-ghost" id="btnClearChecked" type="button">🗑 İşaretlileri Sil</button>
+        </div>
+
+        <div class="market-card" id="marketList"></div>
+      </section>
+
+      <!-- 4. HAFTALIK PLAN -->
+      <section class="view" id="viewPlan">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Haftalık Menü</h2>
+            <p class="section-sub">Haftanı 10 saniyede planla, eksikleri markete tek tıkla gönder.</p>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button class="btn-primary" id="btnRandomPlan" type="button">🎲 Rastgele Doldur</button>
+          <button class="btn-outline" id="btnPlanToMarket" type="button">🛒 Haftanın Eksiklerini Ekle</button>
+        </div>
+
+        <div id="planRows"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <div class="nav-inner">
+        <button class="nav-btn active" data-tab="viewPantry" type="button">
+          <span class="ic">🧺</span><span>Dolabım</span>
+        </button>
+        <button class="nav-btn" data-tab="viewRecipes" type="button">
+          <span class="ic">🍳</span><span>Tarifler</span>
+        </button>
+        <button class="nav-btn" data-tab="viewMarket" type="button">
+          <span class="ic">🛒</span><span>Market</span>
+          <span class="nav-badge" id="marketBadge">0</span>
+        </button>
+        <button class="nav-btn" data-tab="viewPlan" type="button">
+          <span class="ic">📅</span><span>Plan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Recipe Detail & Cook Mode Modal -->
+  <div class="modal-bg" id="recipeModal">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------------- Data: Categories & Ingredients ----------------
+    const CATEGORIES = [
+      {
+        name: "Süt & Yumurta",
+        icon: "🥚",
+        items: ["Yumurta", "Yoğurt", "Süt", "Tereyağı", "Beyaz Peynir", "Kaşar Peyniri"]
+      },
+      {
+        name: "Temel & Bakliyat",
+        icon: "🌾",
+        items: ["Makarna", "Pirinç", "Bulgur", "Kırmızı Mercimek", "Kuru Fasulye", "Un", "Tarhana", "Ekmek"]
+      },
+      {
+        name: "Sebze & Meyve",
+        icon: "🍅",
+        items: ["Domates", "Biber", "Soğan", "Sarımsak", "Patates", "Patlıcan", "Kabak", "Havuç", "Limon", "Maydanoz"]
+      },
+      {
+        name: "Et, Tavuk & Kahvaltılık",
+        icon: "🍗",
+        items: ["Tavuk Göğsü", "Kıyma", "Sucuk", "Ton Balığı"]
+      },
+      {
+        name: "Yağ, Sos & Baharat",
+        icon: "🧂",
+        items: ["Zeytinyağı", "Sıvı Yağ", "Salça", "Tuz", "Karabiber", "Pul Biber", "Nane", "Kimyon"]
+      }
+    ];
+
+    // 100% original concise home-cooking recipes
+    const RECIPES = [
+      {
+        id: "menemen",
+        name: "Klasik Menemen",
+        emoji: "🍳",
+        time: 15,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Yumurta", qty: 3, unit: "adet" },
+          { name: "Domates", qty: 3, unit: "adet" },
+          { name: "Biber", qty: 2, unit: "adet" },
+          { name: "Zeytinyağı", qty: 2, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Biberleri ince halkalar halinde doğra, zeytinyağında 3 dakika yumuşat.",
+          "Kabuğunu soyduğun domatesleri küp doğrayıp ekle, suyunu hafif çekene kadar pişir.",
+          "Yumurtaları kır, tuzu ekleyip beyazları pişene dek hafifçe karıştırarak ocaktan al."
+        ]
+      },
+      {
+        id: "mercimek_corbasi",
+        name: "Süzme Mercimek Çorbası",
+        emoji: "🥣",
+        time: 28,
+        servings: 4,
+        tags: ["budget", "veg"],
+        ingredients: [
+          { name: "Kırmızı Mercimek", qty: 1, unit: "su bardağı" },
+          { name: "Soğan", qty: 1, unit: "adet" },
+          { name: "Havuç", qty: 1, unit: "adet" },
+          { name: "Patates", qty: 1, unit: "adet" },
+          { name: "Sıvı Yağ", qty: 2, unit: "yemek kaşığı" },
+          { name: "Salça", qty: 1, unit: "tatlı kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Limon", qty: 1, unit: "adet" }
+        ],
+        steps: [
+          "Soğan, havuç ve patatesi iri doğrayıp yağda 3 dakika çevir.",
+          "Salça ve yıkanmış mercimeği ekleyip üzerini geçecek kadar sıcak su koy.",
+          "Sebzeler yumuşayınca blenderdan geçir, tuz ve limonla sıcak servis et."
+        ]
+      },
+      {
+        id: "patatesli_yumurta",
+        name: "Tavada Patatesli Yumurta",
+        emoji: "🥔",
+        time: 18,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Patates", qty: 2, unit: "adet" },
+          { name: "Yumurta", qty: 3, unit: "adet" },
+          { name: "Sıvı Yağ", qty: 3, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Pul Biber", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Patatesleri küçük küpler halinde doğrayıp yağda altın sarısı olana dek kızart.",
+          "Çırpılmış yumurtaları üzerine gezdir, tuz ve pul biber serp.",
+          "Kapağı kapatıp kısık ateşte 3 dakika pişir."
+        ]
+      },
+      {
+        id: "yogurtlu_makarna",
+        name: "Sarımsaklı Yoğurtlu Makarna",
+        emoji: "🍝",
+        time: 15,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Makarna", qty: 250, unit: "g" },
+          { name: "Yoğurt", qty: 1, unit: "su bardağı" },
+          { name: "Sarımsak", qty: 2, unit: "diş" },
+          { name: "Tereyağı", qty: 1.5, unit: "yemek kaşığı" },
+          { name: "Pul Biber", qty: 1, unit: "çay kaşığı" },
+          { name: "Nane", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Makarnayı tuzlu kaynar suda 8–9 dakika haşlayıp süz.",
+          "Sarımsağı ezip yoğurtla çırp ve ılınan makarnanın üzerine gezdir.",
+          "Tereyağını küçük tavada kızdırıp pul biber ve nane yakarak üzerine dök."
+        ]
+      },
+      {
+        id: "salcali_makarna",
+        name: "Pratik Salçalı Makarna",
+        emoji: "🍅",
+        time: 15,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Makarna", qty: 250, unit: "g" },
+          { name: "Salça", qty: 1.5, unit: "yemek kaşığı" },
+          { name: "Sıvı Yağ", qty: 2, unit: "yemek kaşığı" },
+          { name: "Sarımsak", qty: 1, unit: "diş" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Makarnayı haşla ve süzmeden önce yarım bardak suyundan kenara ayır.",
+          "Yağda sarımsak ve salçayı 2 dakika kokusu çıkana kadar kavur.",
+          "Ayırdığın makarna suyunu ve makarnayı ekleyip 2 dakika harmanla."
+        ]
+      },
+      {
+        id: "tavuk_sote",
+        name: "Sebzeli Tavuk Sote",
+        emoji: "🍗",
+        time: 25,
+        servings: 3,
+        tags: ["fast"],
+        ingredients: [
+          { name: "Tavuk Göğsü", qty: 400, unit: "g" },
+          { name: "Biber", qty: 2, unit: "adet" },
+          { name: "Domates", qty: 2, unit: "adet" },
+          { name: "Soğan", qty: 1, unit: "adet" },
+          { name: "Sıvı Yağ", qty: 2, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Karabiber", qty: 0.5, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Kuşbaşı doğranmış tavukları kızgın yağda rengi dönene kadar sotele.",
+          "Doğranmış soğan ve biberleri ekleyip 4 dakika daha çevir.",
+          "Domates ve baharatları koyup kapağı kapalı şekilde 10 dakika pişir."
+        ]
+      },
+      {
+        id: "kiymali_makarna",
+        name: "Ev Usulü Kıymalı Makarna",
+        emoji: "🍖",
+        time: 25,
+        servings: 3,
+        tags: ["budget"],
+        ingredients: [
+          { name: "Makarna", qty: 300, unit: "g" },
+          { name: "Kıyma", qty: 200, unit: "g" },
+          { name: "Soğan", qty: 1, unit: "adet" },
+          { name: "Salça", qty: 1, unit: "yemek kaşığı" },
+          { name: "Sıvı Yağ", qty: 2, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Karabiber", qty: 0.5, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Soğanı ince doğrayıp yağda pembeleştir, kıymayı ekleyip suyunu salıp çekene dek kavur.",
+          "Salça, baharat ve yarım bardak sıcak su ekleyip sosu 5 dakika kaynat.",
+          "Haşlanmış makarnayla buluşturup sıcak servis et."
+        ]
+      },
+      {
+        id: "bulgur_pilavi",
+        name: "Meyhane Usulü Bulgur Pilavı",
+        emoji: "🍚",
+        time: 22,
+        servings: 4,
+        tags: ["budget", "veg"],
+        ingredients: [
+          { name: "Bulgur", qty: 1.5, unit: "su bardağı" },
+          { name: "Soğan", qty: 1, unit: "adet" },
+          { name: "Biber", qty: 1, unit: "adet" },
+          { name: "Domates", qty: 1, unit: "adet" },
+          { name: "Salça", qty: 1, unit: "yemek kaşığı" },
+          { name: "Tereyağı", qty: 1, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Soğan ve biberi tereyağında kavur, ardından salça ve domatesi ekle.",
+          "Bulguru katıp 1 dakika çevirdikten sonra 3 su bardağı sıcak su ve tuz dök.",
+          "Kısık ateşte suyunu çekene dek pişirip 10 dakika demlendir."
+        ]
+      },
+      {
+        id: "tarhana_corbasi",
+        name: "Hızlı Tarhana Çorbası",
+        emoji: "🍵",
+        time: 15,
+        servings: 3,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Tarhana", qty: 3, unit: "yemek kaşığı" },
+          { name: "Salça", qty: 1, unit: "tatlı kaşığı" },
+          { name: "Tereyağı", qty: 1, unit: "yemek kaşığı" },
+          { name: "Sarımsak", qty: 1, unit: "diş" },
+          { name: "Nane", qty: 1, unit: "çay kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Tarhanayı 1 bardak oda sıcaklığında suda pürüzsüz olana kadar aç.",
+          "Tencerede tereyağı, rendelenmiş sarımsak, nane ve salçayı hafif kavur.",
+          "4 bardak sıcak su ve açtığın tarhanayı ekleyip kaynayana kadar sürekli karıştır."
+        ]
+      },
+      {
+        id: "kasarli_omlet",
+        name: "Kaşarlı Puf Omlet",
+        emoji: "🧀",
+        time: 10,
+        servings: 1,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Yumurta", qty: 2, unit: "adet" },
+          { name: "Süt", qty: 2, unit: "yemek kaşığı" },
+          { name: "Kaşar Peyniri", qty: 40, unit: "g" },
+          { name: "Tereyağı", qty: 1, unit: "tatlı kaşığı" },
+          { name: "Tuz", qty: 0.5, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Yumurta, süt ve tuzu iyice köpürene kadar çırp.",
+          "Tereyağı eritilmiş tavaya döküp kenarları sabitlenince kaşar peynirini serp.",
+          "Ortadan ikiye katlayıp sıcak servis et."
+        ]
+      },
+      {
+        id: "ton_salata",
+        name: "Doyurucu Ton Balıklı Kase",
+        emoji: "🥗",
+        time: 10,
+        servings: 2,
+        tags: ["fast"],
+        ingredients: [
+          { name: "Ton Balığı", qty: 1, unit: "kutu" },
+          { name: "Domates", qty: 2, unit: "adet" },
+          { name: "Soğan", qty: 0.5, unit: "adet" },
+          { name: "Maydanoz", qty: 1, unit: "tutam" },
+          { name: "Limon", qty: 1, unit: "adet" },
+          { name: "Zeytinyağı", qty: 2, unit: "yemek kaşığı" }
+        ],
+        steps: [
+          "Domates, ince piyazlık soğan ve maydanozu geniş kasede buluştur.",
+          "Süzdüğün ton balığını üzerine dağıt.",
+          "Limon suyu ve zeytinyağı gezdirip taze taze tüket."
+        ]
+      },
+      {
+        id: "sucuklu_kuru",
+        name: "Sucuklu Hızlı Kuru Fasulye",
+        emoji: "🍲",
+        time: 35,
+        servings: 4,
+        tags: ["budget"],
+        ingredients: [
+          { name: "Kuru Fasulye", qty: 2, unit: "su bardağı" },
+          { name: "Sucuk", qty: 100, unit: "g" },
+          { name: "Soğan", qty: 1, unit: "adet" },
+          { name: "Salça", qty: 1.5, unit: "yemek kaşığı" },
+          { name: "Sıvı Yağ", qty: 2, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Doğranmış soğanı yağda kavur, dilimlenmiş sucuğu ekleyip 2 dakika çevir.",
+          "Salçayı ekle, ardından haşlanmış fasulyeyi ve sıcak suyunu kat.",
+          "Kısık ateşte sos kıvam alana dek yaklaşık 20 dakika pişir."
+        ]
+      }
+    ];
+
+    const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+
+    // ---------------- State & Local Persistence ----------------
+    const STORAGE_KEY = "dolapta_ne_var_state_v1";
+
+    const state = {
+      pantry: new Set(["Yumurta", "Domates", "Biber", "Makarna", "Yoğurt", "Sarımsak", "Zeytinyağı", "Tuz", "Pul Biber", "Salça"]),
+      favorites: new Set(),
+      market: [], // { name, checked, source }
+      plan: {}, // { Pazartesi: recipeId }
+      filter: "all",
+      search: "",
+      activeRecipeId: null,
+      modalServings: 2,
+      cookMode: false,
+      cookStep: 0,
+      timerSec: 300,
+      timerInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.pantry)) state.pantry = new Set(parsed.pantry);
+        if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
+        if (Array.isArray(parsed.market)) state.market = parsed.market;
+        if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            pantry: Array.from(state.pantry),
+            favorites: Array.from(state.favorites),
+            market: state.market,
+            plan: state.plan
+          })
+        );
+      } catch (e) {}
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function playChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        [659, 880].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.5);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.52);
+        });
+      } catch (e) {}
+    }
+
+    // ---------------- Matching Logic ----------------
+    function evaluateRecipe(recipe) {
+      const total = recipe.ingredients.length;
+      const have = [];
+      const missing = [];
+      for (const ing of recipe.ingredients) {
+        if (state.pantry.has(ing.name)) have.push(ing);
+        else missing.push(ing);
+      }
+      const pct = total > 0 ? Math.round((have.length / total) * 100) : 0;
+      return { total, have, missing, pct };
+    }
+
+    function addToMarket(name, source = "Elle eklendi") {
+      const clean = name.trim();
+      if (!clean) return false;
+      const exists = state.market.some((m) => m.name.toLowerCase() === clean.toLowerCase());
+      if (exists) return false;
+      state.market.push({ name: clean, checked: false, source });
+      saveState();
+      updateBadges();
+      return true;
+    }
+
+    function updateBadges() {
+      $("headerCount").textContent = `${state.pantry.size} malzeme`;
+      const pending = state.market.filter((m) => !m.checked).length;
+      const b = $("marketBadge");
+      b.textContent = pending;
+      b.classList.toggle("show", pending > 0);
+    }
+
+    // ---------------- Renderers ----------------
+    function renderPantry() {
+      const q = state.search.trim().toLowerCase();
+      const wrap = $("pantryCategories");
+      wrap.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const items = q ? cat.items.filter((i) => i.toLowerCase().includes(q)) : cat.items;
+        if (items.length === 0) return;
+
+        const card = document.createElement("div");
+        card.className = "cat-card";
+        card.innerHTML = `<div class="cat-title"><span>${cat.icon}</span><span>${cat.name}</span></div>`;
+        const grid = document.createElement("div");
+        grid.className = "chips-grid";
+
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const sel = state.pantry.has(item);
+          btn.className = `ing-chip ${sel ? "selected" : ""}`;
+          btn.textContent = sel ? `✓ ${item}` : item;
+          btn.addEventListener("click", () => {
+            if (state.pantry.has(item)) state.pantry.delete(item);
+            else state.pantry.add(item);
+            saveState();
+            updateBadges();
+            renderPantry();
+          });
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(grid);
+        wrap.appendChild(card);
+      });
+
+      if (!wrap.children.length) {
+        wrap.innerHTML = `<div class="empty-state">Aradığın malzeme bulunamadı.</div>`;
+      }
+    }
+
+    function renderRecipes() {
+      const grid = $("recipeGrid");
+      grid.innerHTML = "";
+
+      let list = RECIPES.map((r) => ({ recipe: r, match: evaluateRecipe(r) }));
+
+      if (state.filter === "fast") list = list.filter((x) => x.recipe.time <= 20);
+      else if (state.filter === "budget") list = list.filter((x) => x.recipe.tags.includes("budget"));
+      else if (state.filter === "veg") list = list.filter((x) => x.recipe.tags.includes("veg"));
+      else if (state.filter === "fav") list = list.filter((x) => state.favorites.has(x.recipe.id));
+
+      list.sort((a, b) => b.match.pct - a.match.pct || a.recipe.time - b.recipe.time);
+
+      const readyCount = list.filter((x) => x.match.missing.length === 0).length;
+      $("recipesSummary").textContent =
+        readyCount > 0
+          ? `${readyCount} yemek şu an evdeki malzemelerle tamamen hazır!`
+          : "En yakın eşleşmeler üstte sıralandı.";
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Bu filtrede tarif bulunamadı.</div>`;
+        return;
+      }
+
+      list.forEach(({ recipe, match }) => {
+        const isReady = match.missing.length === 0;
+        const isFav = state.favorites.has(recipe.id);
+
+        const card = document.createElement("div");
+        card.className = "recipe-card";
+        card.innerHTML = `
+          <div class="recipe-banner ${isReady ? "ready" : ""}">
+            <div class="recipe-emoji">${recipe.emoji}</div>
+            <div class="recipe-badges">
+              <button class="fav-btn" type="button" aria-label="Favori">${isFav ? "❤️" : "🤍"}</button>
+              <span class="match-badge ${isReady ? "full" : ""}">
+                ${isReady ? "%100 Hazır" : `%${match.pct} • ${match.missing.length} eksik`}
+              </span>
+            </div>
+          </div>
+          <div class="recipe-body">
+            <h3 class="recipe-name">${recipe.name}</h3>
+            <div class="recipe-meta">
+              <span>⏱ ${recipe.time} dk</span>
+              <span>🍽 ${recipe.servings} kişilik</span>
+              ${recipe.tags.includes("budget") ? "<span>💸 Ekonomik</span>" : ""}
+            </div>
+            <div class="missing-line ${isReady ? "ready" : ""}">
+              ${
+                isReady
+                  ? "✓ Hemen pişirmeye başlayabilirsin"
+                  : `Eksik: ${match.missing.slice(0, 3).map((m) => m.name).join(", ")}${match.missing.length > 3 ? "..." : ""}`
+              }
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".fav-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.favorites.has(recipe.id)) state.favorites.delete(recipe.id);
+          else state.favorites.add(recipe.id);
+          saveState();
+          renderRecipes();
+        });
+
+        card.addEventListener("click", () => openRecipeModal(recipe.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderMarket() {
+      const box = $("marketList");
+      if (state.market.length === 0) {
+        box.innerHTML = `<div class="empty-state">Market listen tertemiz 🎉<br>Eksik malzemeleri tariflerden tek tıkla buraya gönderebilirsin.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      state.market.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = `market-item ${item.checked ? "checked" : ""}`;
+        row.innerHTML = `
+          <div class="market-left">
+            <div class="check-circle">✓</div>
+            <div>
+              <div class="market-name">${item.name}</div>
+              <div class="market-source">${item.source || ""}</div>
+            </div>
+          </div>
+          <button class="del-btn" type="button" aria-label="Sil">✕</button>
+        `;
+        row.querySelector(".market-left").addEventListener("click", () => {
+          state.market[idx].checked = !state.market[idx].checked;
+          saveState();
+          updateBadges();
+          renderMarket();
+        });
+        row.querySelector(".del-btn").addEventListener("click", () => {
+          state.market.splice(idx, 1);
+          saveState();
+          updateBadges();
+          renderMarket();
+        });
+        box.appendChild(row);
+      });
+    }
+
+    function renderPlan() {
+      const wrap = $("planRows");
+      wrap.innerHTML = "";
+      DAYS.forEach((day) => {
+        const row = document.createElement("div");
+        row.className = "plan-row";
+        const sel = document.createElement("select");
+        sel.className = "plan-select";
+        sel.innerHTML = `<option value="">— Seçilmedi —</option>` +
+          RECIPES.map((r) => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
+        sel.value = state.plan[day] || "";
+        sel.addEventListener("change", () => {
+          state.plan[day] = sel.value;
+          saveState();
+        });
+
+        row.innerHTML = `<span class="plan-day">${day}</span>`;
+        row.appendChild(sel);
+        wrap.appendChild(row);
+      });
+    }
+
+    // ---------------- Recipe Detail & Cook Mode ----------------
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function openRecipeModal(id) {
+      const r = RECIPES.find((x) => x.id === id);
+      if (!r) return;
+      stopTimer();
+      state.activeRecipeId = id;
+      state.modalServings = r.servings;
+      state.cookMode = false;
+      state.cookStep = 0;
+      state.timerSec = r.time * 60;
+      renderModal();
+      $("recipeModal").classList.add("open");
+    }
+
+    function closeModal() {
+      stopTimer();
+      $("recipeModal").classList.remove("open");
+    }
+
+    function formatQty(val) {
+      const rounded = Math.round(val * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",");
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderModal() {
+      const r = RECIPES.find((x) => x.id === state.activeRecipeId);
+      if (!r) return;
+      const sheet = $("modalSheet");
+      const scale = state.modalServings / r.servings;
+      const match = evaluateRecipe(r);
+
+      if (state.cookMode) {
+        const pct = ((state.cookStep + 1) / r.steps.length) * 100;
+        sheet.innerHTML = `
+          <div class="modal-top">
+            <div>
+              <div style="font-size:0.78rem; color:var(--primary); font-weight:800; text-transform:uppercase;">Adım Adım Pişirme Modu</div>
+              <h2 style="margin:2px 0 0; font-size:1.3rem;">${r.emoji} ${r.name}</h2>
+            </div>
+            <button class="close-btn" id="mClose" type="button">✕</button>
+          </div>
+
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Adım ${state.cookStep + 1} / ${r.steps.length}</div>
+          <p style="font-size:1.15rem; line-height:1.6; font-weight:600; min-height:84px; margin:0 0 12px;">
+            ${r.steps[state.cookStep]}
+          </p>
+
+          <div class="timer-box">
+            <div class="timer-display" id="timerDisplay">${formatTime(state.timerSec)}</div>
+            <div style="display:flex; gap:8px; justify-content:center;">
+              <button class="btn-primary" id="btnTimerToggle" type="button">${state.timerInterval ? "⏸ Duraklat" : "▶ Sayacı Başlat"}</button>
+              <button class="btn-ghost" id="btnTimerReset" type="button">↺ Sıfırla</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:space-between; margin-top:16px;">
+            <button class="btn-outline" id="btnPrevStep" type="button" ${state.cookStep === 0 ? "disabled" : ""}>← Önceki</button>
+            <button class="btn-primary" id="btnNextStep" type="button">
+              ${state.cookStep < r.steps.length - 1 ? "Sonraki Adım →" : "✓ Afiyet Olsun!"}
+            </button>
+          </div>
+          <div style="text-align:center; margin-top:12px;">
+            <button class="btn-ghost" id="btnExitCook" type="button">Malzeme Listesine Dön</button>
+          </div>
+        `;
+
+        $("mClose").addEventListener("click", closeModal);
+        $("btnExitCook").addEventListener("click", () => { stopTimer(); state.cookMode = false; renderModal(); });
+        $("btnPrevStep").addEventListener("click", () => { if (state.cookStep > 0) { state.cookStep--; renderModal(); } });
+        $("btnNextStep").addEventListener("click", () => {
+          if (state.cookStep < r.steps.length - 1) { state.cookStep++; renderModal(); }
+          else { stopTimer(); playChime(); toast("Ellerine sağlık! Afiyet olsun 🎉"); closeModal(); }
+        });
+        $("btnTimerToggle").addEventListener("click", () => {
+          if (state.timerInterval) {
+            stopTimer();
+            renderModal();
+          } else {
+            state.timerInterval = setInterval(() => {
+              if (state.timerSec > 0) {
+                state.timerSec--;
+                const d = $("timerDisplay");
+                if (d) d.textContent = formatTime(state.timerSec);
+              } else {
+                stopTimer();
+                playChime();
+                toast("⏰ Süre doldu!");
+                renderModal();
+              }
+            }, 1000);
+            renderModal();
+          }
+        });
+        $("btnTimerReset").addEventListener("click", () => {
+          stopTimer();
+          state.timerSec = r.time * 60;
+          renderModal();
+        });
+        return;
+      }
+
+      sheet.innerHTML = `
+        <div class="modal-top">
+          <div>
+            <div style="font-size:2rem; line-height:1; margin-bottom:6px;">${r.emoji}</div>
+            <h2 style="margin:0; font-size:1.4rem;">${r.name}</h2>
+            <div class="recipe-meta" style="margin-top:4px;">
+              <span>⏱ ${r.time} dk</span>
+              <span>•</span>
+              <span>${match.missing.length === 0 ? "Tüm malzemeler evde" : `${match.missing.length} eksik malzeme`}</span>
+            </div>
+          </div>
+          <button class="close-btn" id="mClose" type="button">✕</button>
+        </div>
+
+        <div class="serving-bar">
+          <strong style="font-size:0.9rem;">Porsiyon</strong>
+          <div class="stepper">
+            <button class="step-btn" id="btnServMinus" type="button">−</button>
+            <strong id="servVal">${state.modalServings} kişi</strong>
+            <button class="step-btn" id="btnServPlus" type="button">+</button>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.9rem; text-transform:uppercase; color:var(--muted); margin:14px 0 6px;">Malzemeler</h3>
+        <div>
+          ${r.ingredients
+            .map((ing) => {
+              const has = state.pantry.has(ing.name);
+              return `
+                <div class="ing-row">
+                  <span><strong>${formatQty(ing.qty * scale)} ${ing.unit}</strong> ${ing.name}</span>
+                  <span class="ing-status ${has ? "have" : "miss"}">${has ? "✓ Var" : "Eksik"}</span>
+                </div>`;
+            })
+            .join("")}
+        </div>
+
+        ${
+          match.missing.length > 0
+            ? `<button class="btn-accent" id="btnAddMissing" type="button" style="width:100%; margin-top:12px;">
+                🛒 ${match.missing.length} Eksik Malzemeyi Markete Ekle
+              </button>`
+            : ""
+        }
+
+        <h3 style="font-size:0.9rem; text-transform:uppercase; color:var(--muted); margin:18px 0 6px;">Hazırlanış</h3>
+        <div>
+          ${r.steps
+            .map(
+              (s, i) => `
+            <div class="step-item">
+              <span class="step-num">${i + 1}</span>
+              <span>${s}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+
+        <button class="btn-primary" id="btnStartCook" type="button" style="width:100%; margin-top:16px;">
+          👩‍🍳 Adım Adım Pişirme Modunu Başlat
+        </button>
+      `;
+
+      $("mClose").addEventListener("click", closeModal);
+      $("btnServMinus").addEventListener("click", () => {
+        if (state.modalServings > 1) { state.modalServings--; renderModal(); }
+      });
+      $("btnServPlus").addEventListener("click", () => {
+        if (state.modalServings < 12) { state.modalServings++; renderModal(); }
+      });
+      const addMissBtn = $("btnAddMissing");
+      if (addMissBtn) {
+        addMissBtn.addEventListener("click", () => {
+          let added = 0;
+          match.missing.forEach((m) => {
+            if (addToMarket(m.name, r.name)) added++;
+          });
+          toast(added > 0 ? `${added} eksik malzeme markete eklendi!` : "Hepsi zaten listende var.");
+        });
+      }
+      $("btnStartCook").addEventListener("click", () => {
+        state.cookMode = true;
+        state.cookStep = 0;
+        renderModal();
+      });
+    }
+
+    // ---------------- Navigation & Event Wiring ----------------
+    function switchTab(tabId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      $(tabId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+      if (tabId === "viewPantry") renderPantry();
+      if (tabId === "viewRecipes") renderRecipes();
+      if (tabId === "viewMarket") renderMarket();
+      if (tabId === "viewPlan") renderPlan();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    $("btnGoRecipes").addEventListener("click", () => switchTab("viewRecipes"));
+
+    $("ingSearch").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderPantry();
+    });
+
+    $("btnPresetStudent").addEventListener("click", () => {
+      state.pantry = new Set(["Yumurta", "Makarna", "Yoğurt", "Salça", "Sıvı Yağ", "Tuz", "Pul Biber", "Patates", "Ekmek", "Kaşar Peyniri", "Süt"]);
+      saveState(); updateBadges(); renderPantry();
+      toast("Öğrenci evi dolabı hazır!");
+    });
+
+    $("btnPresetBasic").addEventListener("click", () => {
+      state.pantry = new Set(["Yumurta", "Yoğurt", "Tereyağı", "Pirinç", "Bulgur", "Kırmızı Mercimek", "Makarna", "Domates", "Biber", "Soğan", "Sarımsak", "Patates", "Zeytinyağı", "Salça", "Tuz", "Karabiber", "Pul Biber", "Nane", "Limon"]);
+      saveState(); updateBadges(); renderPantry();
+      toast("Temel kiler yüklendi!");
+    });
+
+    $("btnClearPantry").addEventListener("click", () => {
+      state.pantry.clear();
+      saveState(); updateBadges(); renderPantry();
+      toast("Dolap temizlendi.");
+    });
+
+    document.querySelectorAll("#filterRow .btn-ghost").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterRow .btn-ghost").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.getAttribute("data-filter");
+        renderRecipes();
+      });
+    });
+
+    function handleManualAdd() {
+      const val = $("marketInput").value.trim();
+      if (!val) return;
+      if (addToMarket(val, "Elle eklendi")) {
+        $("marketInput").value = "";
+        renderMarket();
+        toast(`${val} listeye eklendi`);
+      } else {
+        toast("Bu ürün zaten listende var");
+      }
+    }
+
+    $("btnAddMarket").addEventListener("click", handleManualAdd);
+    $("marketInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleManualAdd();
+    });
+
+    $("btnMoveToPantry").addEventListener("click", () => {
+      const bought = state.market.filter((m) => m.checked);
+      if (bought.length === 0) {
+        toast("Önce aldığın ürünleri işaretle");
+        return;
+      }
+      bought.forEach((m) => state.pantry.add(m.name));
+      state.market = state.market.filter((m) => !m.checked);
+      saveState(); updateBadges(); renderMarket();
+      toast(`${bought.length} ürün dolabına aktarıldı!`);
+    });
+
+    $("btnCopyMarket").addEventListener("click", () => {
+      if (state.market.length === 0) { toast("Liste boş"); return; }
+      const txt = state.market.map((m) => `${m.checked ? "[x]" : "[ ]"} ${m.name}`).join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast("Liste kopyalandı!")).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("Liste kopyalandı!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    $("btnClearChecked").addEventListener("click", () => {
+      state.market = state.market.filter((m) => !m.checked);
+      saveState(); updateBadges(); renderMarket();
+    });
+
+    $("btnRandomPlan").addEventListener("click", () => {
+      const pool = [...RECIPES].sort(() => Math.random() - 0.5);
+      DAYS.forEach((d, i) => {
+        state.plan[d] = pool[i % pool.length].id;
+      });
+      saveState(); renderPlan();
+      toast("7 günlük menü rastgele dolduruldu!");
+    });
+
+    $("btnPlanToMarket").addEventListener("click", () => {
+      let added = 0;
+      DAYS.forEach((d) => {
+        const rid = state.plan[d];
+        if (!rid) return;
+        const r = RECIPES.find((x) => x.id === rid);
+        if (!r) return;
+        const m = evaluateRecipe(r);
+        m.missing.forEach((ing) => {
+          if (addToMarket(ing.name, `${d} • ${r.name}`)) added++;
+        });
+      });
+      toast(added > 0 ? `${added} haftalık eksik markete eklendi!` : "Eksik malzeme yok veya zaten listede.");
+    });
+
+    $("recipeModal").addEventListener("click", (e) => {
+      if (e.target === $("recipeModal")) closeModal();
+    });
+
+    // Init
+    loadState();
+    updateBadges();
+    renderPantry();
+    renderRecipes();
+  </script>
+</body>
+</html>

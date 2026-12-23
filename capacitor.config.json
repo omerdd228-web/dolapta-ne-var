@@ -1,0 +1,9 @@
+{
+  "appId": "com.dolaptanevar.app",
+  "appName": "Dolapta Ne Var?",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#faf6f0"
+  }
+}
