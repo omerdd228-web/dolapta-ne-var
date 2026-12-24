@@ -33,6 +33,15 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Uygulama ikonunu otomatik oluştur
+        run: |
+          if [ -f "icon.png" ]; then
+            mkdir -p assets
+            cp icon.png assets/icon.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#123121' --splashBackgroundColor '#faf6f0'
+            npx cap sync android
+          fi
+
       - name: APK derle (Debug)
         run: |
           cd android
