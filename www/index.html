@@ -36,6 +36,81 @@
       min-height: 100%;
     }
 
+
+    [data-theme="dark"] {
+      --bg: #121614;
+      --surface: #1b221e;
+      --surface-soft: #252f29;
+      --text: #eef2ee;
+      --muted: #a3b0a6;
+      --primary: #57a173;
+      --primary-soft: #223529;
+      --accent: #e0825a;
+      --accent-soft: #3a261e;
+      --amber: #e6b152;
+      --amber-soft: #382f1b;
+      --border: #2e3932;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="dark"] .app-header {
+      background: rgba(18, 22, 20, 0.92);
+    }
+
+    [data-theme="dark"] .bottom-nav {
+      background: rgba(27, 34, 30, 0.95);
+    }
+
+    [data-theme="dark"] .recipe-banner {
+      background: linear-gradient(135deg, #2b2720 0%, #24211b 100%);
+    }
+
+    [data-theme="dark"] .recipe-banner.ready {
+      background: linear-gradient(135deg, #1f3527 0%, #192b20 100%);
+    }
+
+    [data-theme="dark"] .fav-btn,
+    [data-theme="dark"] .step-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-circle-btn:active {
+      transform: scale(0.9);
+    }
+
+    .backup-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
     .app {
       max-width: 780px;
       margin: 0 auto;
@@ -768,7 +843,10 @@
           <p class="brand-sub">Hesapsız • Reklamsız • Çevrimdışı Mutfak</p>
         </div>
       </div>
-      <div class="header-pill" id="headerCount">0 malzeme</div>
+      <div class="header-right">
+        <div class="header-pill" id="headerCount">0 malzeme</div>
+        <button class="theme-circle-btn" id="btnThemeToggle" type="button" title="Koyu / Açık Mod" aria-label="Tema Değiştir">🌙</button>
+      </div>
     </header>
 
     <main class="content">
@@ -794,6 +872,17 @@
         <div class="sticky-cta">
           <button class="btn-primary" id="btnGoRecipes" type="button">Ne Pişirebilirim? →</button>
         </div>
+
+        <div class="backup-card">
+          <div class="cat-title" style="margin-bottom:6px;"><span>💾</span><span>Yedek &amp; Veri Taşıma</span></div>
+          <p class="section-sub" style="margin:0 0 10px;">Telefon değiştirirsen kendi tariflerin ve dolap listen kaybolmasın.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline" id="btnExportBackup" type="button">↓ Yedek İndir</button>
+            <button class="btn-ghost" id="btnImportBackup" type="button">↑ Yedek Yükle</button>
+            <input type="file" id="fileImportBackup" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
       </section>
 
       <!-- 2. TARİFLER -->
@@ -1378,6 +1467,8 @@
       plan: {}, // { Pazartesi: recipeId }
       filter: "all",
       search: "",
+      theme: "light",
+      currentTab: "viewPantry",
       activeRecipeId: null,
       modalServings: 2,
       cookMode: false,
@@ -1396,6 +1487,7 @@
         if (Array.isArray(parsed.customRecipes)) state.customRecipes = parsed.customRecipes;
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
+        if (parsed.theme === "dark" || parsed.theme === "light") state.theme = parsed.theme;
       } catch (e) {}
     }
 
@@ -1408,7 +1500,8 @@
             favorites: Array.from(state.favorites),
             customRecipes: state.customRecipes,
             market: state.market,
-            plan: state.plan
+            plan: state.plan,
+            theme: state.theme
           })
         );
       } catch (e) {}
@@ -1915,6 +2008,7 @@
 
     // ---------------- Navigation & Event Wiring ----------------
     function switchTab(tabId) {
+      state.currentTab = tabId;
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       $(tabId).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -2099,8 +2193,115 @@
       toast(`"${name}" tariflerine eklendi!`);
     });
 
+
+    // ---------------- Theme Toggle ----------------
+    function applyTheme(t) {
+      state.theme = t === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const btn = $("btnThemeToggle");
+      if (btn) btn.textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+    $("btnThemeToggle").addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+      saveState();
+      toast(state.theme === "dark" ? "Karanlık mod açıldı" : "Açık mod açıldı");
+    });
+
+    // ---------------- Offline JSON Backup / Restore ----------------
+    $("btnExportBackup").addEventListener("click", () => {
+      const payload = JSON.stringify({
+        app: "Dolapta Ne Var?",
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        pantry: Array.from(state.pantry),
+        favorites: Array.from(state.favorites),
+        customRecipes: state.customRecipes,
+        market: state.market,
+        plan: state.plan,
+        theme: state.theme
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dolapta-ne-var-yedek.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Yedek dosyası indirildi!");
+    });
+
+    $("btnImportBackup").addEventListener("click", () => {
+      $("fileImportBackup").click();
+    });
+
+    $("fileImportBackup").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.pantry)) state.pantry = new Set(data.pantry);
+          if (Array.isArray(data.favorites)) state.favorites = new Set(data.favorites);
+          if (Array.isArray(data.customRecipes)) state.customRecipes = data.customRecipes;
+          if (Array.isArray(data.market)) state.market = data.market;
+          if (data.plan && typeof data.plan === "object") state.plan = data.plan;
+          if (data.theme === "dark" || data.theme === "light") applyTheme(data.theme);
+          saveState();
+          updateBadges();
+          renderPantry();
+          renderRecipes();
+          renderMarket();
+          renderPlan();
+          toast("Yedek başarıyla geri yüklendi!");
+        } catch (err) {
+          toast("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // ---------------- Android Back Button Handling ----------------
+    function handleBackAction() {
+      if ($("addRecipeModal").classList.contains("open")) {
+        closeAddRecipeModal();
+        return true;
+      }
+      if ($("recipeModal").classList.contains("open")) {
+        if (state.cookMode) {
+          stopTimer();
+          releaseWakeLock();
+          state.cookMode = false;
+          renderModal();
+        } else {
+          closeModal();
+        }
+        return true;
+      }
+      if (state.currentTab !== "viewPantry") {
+        switchTab("viewPantry");
+        return true;
+      }
+      return false;
+    }
+
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener("backButton", () => {
+          const handled = handleBackAction();
+          if (!handled && window.Capacitor.Plugins.App.exitApp) {
+            window.Capacitor.Plugins.App.exitApp();
+          }
+        });
+      }
+    } catch (e) {}
+
     // Init
     loadState();
+    applyTheme(state.theme);
     updateBadges();
     renderPantry();
     renderRecipes();
