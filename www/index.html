@@ -183,6 +183,35 @@
       font-size: 0.8rem;
       text-align: right;
     }
+
+    .unit-pill {
+      padding: 3px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 48px;
+      text-align: center;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-date {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .note-box {
       margin-top: 14px;
       padding: 12px;
@@ -956,6 +985,10 @@
           <button class="btn-ghost" id="btnClearPantry" type="button">✕ Temizle</button>
         </div>
 
+        <div class="add-row" style="margin-bottom:12px;">
+          <input class="text-input" id="customIngInput" type="text" placeholder="Listede yok mu? Özel malzeme ekle (ör. tahin, ceviz)" />
+          <button class="btn-outline" id="btnAddCustomIng" type="button" style="white-space:nowrap;">+ Ekle</button>
+        </div>
         <div class="backup-card" id="priorityBox" style="margin-top:0; margin-bottom:12px;">
           <div class="cat-title" style="margin-bottom:6px;"><span>⏳</span><span>Önce Bunları Kullan</span></div>
           <p class="section-sub" style="margin:0 0 10px;">Bozulmaya yakın ürünleri seç, onları kullanan tarifler en üste çıksın.</p>
@@ -1041,6 +1074,12 @@
         </div>
 
         <div id="planRows"></div>
+
+        <div class="backup-card" id="historyCard" style="margin-top:16px;">
+          <div class="cat-title" style="margin-bottom:6px;"><span>🕘</span><span>Son Pişirdiklerin</span></div>
+          <div id="historyList"></div>
+        </div>
+
       </section>
     </main>
 
@@ -1560,6 +1599,8 @@
       pantry: new Set(["Yumurta", "Domates", "Biber", "Makarna", "Yoğurt", "Sarımsak", "Zeytinyağı", "Tuz", "Pul Biber", "Salça"]),
       favorites: new Set(),
       customRecipes: [],
+      customIngredients: [],
+      cookHistory: [],
       market: [], // { name, checked, source }
       plan: {}, // { Pazartesi: recipeId }
       filter: "all",
@@ -1587,6 +1628,8 @@
         if (Array.isArray(parsed.priority)) state.priority = new Set(parsed.priority);
         if (parsed.recipeNotes && typeof parsed.recipeNotes === "object") state.recipeNotes = parsed.recipeNotes;
         if (Array.isArray(parsed.customRecipes)) state.customRecipes = parsed.customRecipes;
+        if (Array.isArray(parsed.customIngredients)) state.customIngredients = parsed.customIngredients;
+        if (Array.isArray(parsed.cookHistory)) state.cookHistory = parsed.cookHistory;
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
         if (parsed.theme === "dark" || parsed.theme === "light") state.theme = parsed.theme;
@@ -1605,6 +1648,10 @@
             priority: Array.from(state.priority),
             recipeNotes: state.recipeNotes,
             customRecipes: state.customRecipes,
+        customIngredients: state.customIngredients,
+        cookHistory: state.cookHistory,
+            customIngredients: state.customIngredients,
+            cookHistory: state.cookHistory,
             market: state.market,
             plan: state.plan,
             theme: state.theme
@@ -1682,12 +1729,59 @@
       return { total, have, missing, pct };
     }
 
+
+    // ---------------- Smart Market Units ----------------
+    const UNIT_SPECS = {
+      adet: { label: "adet", defaultQty: 1, step: 1, min: 1, max: 50 },
+      gram: { label: "g", defaultQty: 250, step: 250, min: 100, max: 5000 },
+      kg:   { label: "kg", defaultQty: 1, step: 0.5, min: 0.5, max: 20 },
+      lt:   { label: "L", defaultQty: 1, step: 0.5, min: 0.5, max: 20 },
+      paket:{ label: "paket", defaultQty: 1, step: 1, min: 1, max: 20 }
+    };
+    const UNIT_ORDER = ["adet", "gram", "kg", "lt", "paket"];
+
+    function guessMarketUnit(name) {
+      const n = name.toLowerCase();
+      if (/zeytin|peynir|kaşar|kasar|kıyma|kiyma|sucuk|tavuk|et\b|pastırma|fıstık|fistik|ceviz|badem|fındık|findik|tahin|tuz|pul biber|karabiber|nane|kimyon|baharat|kuruyemiş|helva/.test(n)) {
+        return { unit: "gram", qty: 250 };
+      }
+      if (/domates|patates|soğan|sogan|biber|patlıcan|patlican|kabak|havuç|havuc|elma|muz|portakal|mandalina|salatalık|salatalik|mercimek|fasulye|pirinç|pirinc|bulgur|un\b|şeker|seker|nohut/.test(n)) {
+        return { unit: "kg", qty: 1 };
+      }
+      if (/süt|sut|yağ|yag|su\b|ayran|meyve suyu|sirke/.test(n)) {
+        return { unit: "lt", qty: 1 };
+      }
+      if (/yumurta|ekmek|limon|avokado|marul|sarımsak|sarimsak|simit|pide|muz/.test(n)) {
+        return { unit: "adet", qty: 1 };
+      }
+      if (/salça|salca|yoğurt|yogurt|makarna|ton|tarhana|tereyağı|tereyagi|çay|cay|kahve|reçel|recel/.test(n)) {
+        return { unit: "paket", qty: 1 };
+      }
+      return { unit: "adet", qty: 1 };
+    }
+
+    function formatMarketQty(qty, unit) {
+      const q = Number(qty) || 1;
+      if (unit === "gram") {
+        if (q >= 1000) {
+          const kg = Math.round((q / 1000) * 100) / 100;
+          return `${String(kg).replace(".", ",")} kg`;
+        }
+        return `${q} g`;
+      }
+      if (unit === "kg") return `${String(Math.round(q * 10) / 10).replace(".", ",")} kg`;
+      if (unit === "lt") return `${String(Math.round(q * 10) / 10).replace(".", ",")} L`;
+      if (unit === "paket") return `${q} paket`;
+      return `${q} adet`;
+    }
+
     function addToMarket(name, source = "Elle eklendi") {
       const clean = name.trim();
       if (!clean) return false;
       const exists = state.market.some((m) => m.name.toLowerCase() === clean.toLowerCase());
       if (exists) return false;
-      state.market.push({ name: clean, checked: false, source, qty: 1, price: "" });
+      const gu = guessMarketUnit(clean);
+      state.market.push({ name: clean, checked: false, source, qty: gu.qty, unit: gu.unit, price: "" });
       saveState();
       updateBadges();
       return true;
@@ -1706,6 +1800,48 @@
       const q = state.search.trim().toLowerCase();
       const wrap = $("pantryCategories");
       wrap.innerHTML = "";
+
+      if (state.customIngredients.length > 0) {
+        const filteredCustom = q ? state.customIngredients.filter((i) => i.toLowerCase().includes(q)) : state.customIngredients;
+        if (filteredCustom.length > 0) {
+          const cCard = document.createElement("div");
+          cCard.className = "cat-card";
+          cCard.innerHTML = `<div class="cat-title"><span>⭐</span><span>Eklediğim Malzemeler</span></div>`;
+          const cGrid = document.createElement("div");
+          cGrid.className = "chips-grid";
+          filteredCustom.forEach((item) => {
+            const wrapChip = document.createElement("span");
+            wrapChip.style.cssText = "display:inline-flex; align-items:center; gap:3px;";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const sel = state.pantry.has(item);
+            const isPrio = sel && state.priority.has(item);
+            btn.className = `ing-chip ${sel ? "selected" : ""} ${isPrio ? "priority" : ""}`;
+            btn.textContent = isPrio ? `⏳ ${item}` : (sel ? `✓ ${item}` : item);
+            btn.addEventListener("click", () => {
+              if (state.pantry.has(item)) { state.pantry.delete(item); state.priority.delete(item); }
+              else state.pantry.add(item);
+              saveState(); updateBadges(); renderPantry();
+            });
+            const del = document.createElement("button");
+            del.type = "button";
+            del.textContent = "×";
+            del.style.cssText = "border:none; background:transparent; color:var(--muted); font-size:1rem; cursor:pointer; padding:0 3px;";
+            del.title = "Malzemeyi kaldır";
+            del.addEventListener("click", () => {
+              state.customIngredients = state.customIngredients.filter((ci) => ci !== item);
+              state.pantry.delete(item);
+              state.priority.delete(item);
+              saveState(); updateBadges(); renderPantry();
+            });
+            wrapChip.appendChild(btn);
+            wrapChip.appendChild(del);
+            cGrid.appendChild(wrapChip);
+          });
+          cCard.appendChild(cGrid);
+          wrap.appendChild(cCard);
+        }
+      }
 
       CATEGORIES.forEach((cat) => {
         const items = q ? cat.items.filter((i) => i.toLowerCase().includes(q)) : cat.items;
@@ -1870,9 +2006,8 @@
       const box = $("marketList");
       const updateMarketTotal = () => {
         const sum = state.market.reduce((acc, it) => {
-          const q = Number(it.qty) || 1;
           const p = parseFloat(String(it.price || "").replace(",", ".")) || 0;
-          return acc + q * p;
+          return acc + p;
         }, 0);
         const tv = $("marketTotalVal");
         if (tv) tv.textContent = "₺" + sum.toFixed(2).replace(".", ",");
@@ -1900,7 +2035,10 @@
         g.entries.forEach(({ item, idx }) => {
           const row = document.createElement("div");
           row.className = `market-item ${item.checked ? "checked" : ""}`;
-          const qtyVal = Number(item.qty) || 1;
+          const fallbackUnit = guessMarketUnit(item.name);
+          const unitKey = item.unit && UNIT_SPECS[item.unit] ? item.unit : fallbackUnit.unit;
+          const spec = UNIT_SPECS[unitKey];
+          const qtyVal = Number(item.qty) || spec.defaultQty;
           const priceVal = item.price !== undefined && item.price !== null ? item.price : "";
           row.innerHTML = `
             <div class="market-left">
@@ -1912,19 +2050,31 @@
             </div>
             <div class="market-controls">
               <button class="mq-btn mq-minus" type="button" aria-label="Azalt">−</button>
-              <span class="mq-val">${qtyVal}</span>
+              <button class="unit-pill mq-unit" type="button" title="Birim değiştir">${formatMarketQty(qtyVal, unitKey)}</button>
               <button class="mq-btn mq-plus" type="button" aria-label="Artır">+</button>
               <input class="m-price-input" type="number" min="0" step="0.5" placeholder="₺" value="${priceVal}" aria-label="Fiyat" />
               <button class="del-btn" type="button" aria-label="Sil">✕</button>
             </div>
           `;
           row.querySelector(".mq-minus").addEventListener("click", () => {
-            state.market[idx].qty = Math.max(1, (Number(state.market[idx].qty) || 1) - 1);
+            const cur = Number(state.market[idx].qty) || spec.defaultQty;
+            state.market[idx].unit = unitKey;
+            state.market[idx].qty = Math.max(spec.min, Math.round((cur - spec.step) * 100) / 100);
             saveState();
             renderMarket();
           });
           row.querySelector(".mq-plus").addEventListener("click", () => {
-            state.market[idx].qty = Math.min(99, (Number(state.market[idx].qty) || 1) + 1);
+            const cur = Number(state.market[idx].qty) || spec.defaultQty;
+            state.market[idx].unit = unitKey;
+            state.market[idx].qty = Math.min(spec.max, Math.round((cur + spec.step) * 100) / 100);
+            saveState();
+            renderMarket();
+          });
+          row.querySelector(".mq-unit").addEventListener("click", () => {
+            const nextIdx = (UNIT_ORDER.indexOf(unitKey) + 1) % UNIT_ORDER.length;
+            const nextUnit = UNIT_ORDER[nextIdx];
+            state.market[idx].unit = nextUnit;
+            state.market[idx].qty = UNIT_SPECS[nextUnit].defaultQty;
             saveState();
             renderMarket();
           });
@@ -1970,6 +2120,31 @@
         row.appendChild(sel);
         wrap.appendChild(row);
       });
+      renderHistory();
+    }
+
+    function formatHistoryDate(iso) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (iso === today) return "Bugün";
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      if (iso === d.toISOString().slice(0, 10)) return "Dün";
+      return iso.split("-").reverse().join(".");
+    }
+
+    function renderHistory() {
+      const hl = $("historyList");
+      if (!hl) return;
+      if (!state.cookHistory || state.cookHistory.length === 0) {
+        hl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">Henüz pişirme kaydı yok. Pişirme modunu tamamlayınca buraya eklenir.</div>`;
+        return;
+      }
+      hl.innerHTML = state.cookHistory.slice(0, 6).map((h) => `
+        <div class="history-item">
+          <span>${h.emoji || "🍽️"} <strong>${h.name}</strong></span>
+          <span class="history-date">${formatHistoryDate(h.date)}</span>
+        </div>
+      `).join("");
     }
 
     // ---------------- Recipe Detail & Cook Mode ----------------
@@ -2061,7 +2236,17 @@
         $("btnPrevStep").addEventListener("click", () => { if (state.cookStep > 0) { state.cookStep--; renderModal(); } });
         $("btnNextStep").addEventListener("click", () => {
           if (state.cookStep < r.steps.length - 1) { state.cookStep++; renderModal(); }
-          else { stopTimer(); playChime(); toast("Ellerine sağlık! Afiyet olsun 🎉"); closeModal(); }
+          else {
+            stopTimer();
+            playChime();
+            const todayIso = new Date().toISOString().slice(0, 10);
+            state.cookHistory.unshift({ id: r.id, name: r.name, emoji: r.emoji, date: todayIso });
+            if (state.cookHistory.length > 30) state.cookHistory = state.cookHistory.slice(0, 30);
+            saveState();
+            toast("Ellerine sağlık! Geçmişe eklendi 🎉");
+            closeModal();
+            renderPlan();
+          }
         });
         $("btnTimerToggle").addEventListener("click", () => {
           if (state.timerInterval) {
@@ -2227,6 +2412,26 @@
       renderRecipes();
     });
 
+
+    function handleAddCustomIng() {
+      const val = $("customIngInput").value.trim();
+      if (!val) return;
+      const cap = val.charAt(0).toUpperCase() + val.slice(1);
+      const existsInBuiltin = CATEGORIES.some((c) => c.items.some((i) => i.toLowerCase() === cap.toLowerCase()));
+      const existsInCustom = state.customIngredients.some((i) => i.toLowerCase() === cap.toLowerCase());
+      if (!existsInBuiltin && !existsInCustom) {
+        state.customIngredients.unshift(cap);
+      }
+      state.pantry.add(cap);
+      $("customIngInput").value = "";
+      saveState();
+      updateBadges();
+      renderPantry();
+      toast(`${cap} dolabına eklendi!`);
+    }
+    $("btnAddCustomIng").addEventListener("click", handleAddCustomIng);
+    $("customIngInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleAddCustomIng(); });
+
     $("ingSearch").addEventListener("input", (e) => {
       state.search = e.target.value;
       renderPantry();
@@ -2291,7 +2496,7 @@
 
     $("btnCopyMarket").addEventListener("click", () => {
       if (state.market.length === 0) { toast("Liste boş"); return; }
-      const txt = state.market.map((m) => `${m.checked ? "[x]" : "[ ]"} ${m.name} (x${Number(m.qty) || 1}${m.price ? " • ₺" + m.price : ""})`).join("\n");
+      const txt = state.market.map((m) => { const u = m.unit && UNIT_SPECS[m.unit] ? m.unit : guessMarketUnit(m.name).unit; const q = Number(m.qty) || UNIT_SPECS[u].defaultQty; return `${m.checked ? "[x]" : "[ ]"} ${m.name} (${formatMarketQty(q, u)}${m.price ? " • ₺" + m.price : ""})`; }).join("\n");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => toast("Liste kopyalandı!")).catch(() => fallbackCopy(txt));
       } else {
@@ -2314,7 +2519,14 @@
     });
 
     $("btnRandomPlan").addEventListener("click", () => {
-      const pool = [...getAllRecipes()].sort(() => Math.random() - 0.5);
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 3);
+      const cutIso = cutoff.toISOString().slice(0, 10);
+      const recentIds = new Set(state.cookHistory.filter((h) => h.date >= cutIso).map((h) => h.id));
+      const all = getAllRecipes();
+      const fresh = all.filter((r) => !recentIds.has(r.id)).sort(() => Math.random() - 0.5);
+      const used = all.filter((r) => recentIds.has(r.id)).sort(() => Math.random() - 0.5);
+      const pool = [...fresh, ...used];
       DAYS.forEach((d, i) => {
         state.plan[d] = pool[i % pool.length].id;
       });
@@ -2449,6 +2661,8 @@
           if (Array.isArray(data.priority)) state.priority = new Set(data.priority);
           if (data.recipeNotes && typeof data.recipeNotes === "object") state.recipeNotes = data.recipeNotes;
           if (Array.isArray(data.customRecipes)) state.customRecipes = data.customRecipes;
+          if (Array.isArray(data.customIngredients)) state.customIngredients = data.customIngredients;
+          if (Array.isArray(data.cookHistory)) state.cookHistory = data.cookHistory;
           if (Array.isArray(data.market)) state.market = data.market;
           if (data.plan && typeof data.plan === "object") state.plan = data.plan;
           if (data.theme === "dark" || data.theme === "light") applyTheme(data.theme);
