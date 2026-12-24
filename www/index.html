@@ -1425,6 +1425,29 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
     }
 
+
+    // ---------------- Wake Lock (Cook Mode Screen Stay-Awake) ----------------
+    let wakeLockSentinel = null;
+    let keepAwakeEnabled = true;
+
+    async function requestWakeLock() {
+      try {
+        if (keepAwakeEnabled && "wakeLock" in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
     function playChime() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1590,6 +1613,16 @@
       });
     }
 
+    function getItemCategory(name) {
+      const low = name.toLowerCase();
+      for (const cat of CATEGORIES) {
+        if (cat.items.some((i) => i.toLowerCase() === low)) {
+          return { icon: cat.icon, name: cat.name };
+        }
+      }
+      return { icon: "🛍️", name: "Diğer Ürünler" };
+    }
+
     function renderMarket() {
       const box = $("marketList");
       if (state.market.length === 0) {
@@ -1597,32 +1630,47 @@
         return;
       }
       box.innerHTML = "";
+      const groups = {};
       state.market.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = `market-item ${item.checked ? "checked" : ""}`;
-        row.innerHTML = `
-          <div class="market-left">
-            <div class="check-circle">✓</div>
-            <div>
-              <div class="market-name">${item.name}</div>
-              <div class="market-source">${item.source || ""}</div>
+        const cat = getItemCategory(item.name);
+        if (!groups[cat.name]) groups[cat.name] = { icon: cat.icon, entries: [] };
+        groups[cat.name].entries.push({ item, idx });
+      });
+
+      Object.keys(groups).forEach((catName) => {
+        const g = groups[catName];
+        const header = document.createElement("div");
+        header.style.cssText = "padding:8px 14px; font-size:0.75rem; font-weight:800; letter-spacing:0.05em; text-transform:uppercase; color:var(--primary); background:var(--primary-soft); border-bottom:1px solid var(--border);";
+        header.textContent = `${g.icon} ${catName} (${g.entries.length})`;
+        box.appendChild(header);
+
+        g.entries.forEach(({ item, idx }) => {
+          const row = document.createElement("div");
+          row.className = `market-item ${item.checked ? "checked" : ""}`;
+          row.innerHTML = `
+            <div class="market-left">
+              <div class="check-circle">✓</div>
+              <div>
+                <div class="market-name">${item.name}</div>
+                <div class="market-source">${item.source || ""}</div>
+              </div>
             </div>
-          </div>
-          <button class="del-btn" type="button" aria-label="Sil">✕</button>
-        `;
-        row.querySelector(".market-left").addEventListener("click", () => {
-          state.market[idx].checked = !state.market[idx].checked;
-          saveState();
-          updateBadges();
-          renderMarket();
+            <button class="del-btn" type="button" aria-label="Sil">✕</button>
+          `;
+          row.querySelector(".market-left").addEventListener("click", () => {
+            state.market[idx].checked = !state.market[idx].checked;
+            saveState();
+            updateBadges();
+            renderMarket();
+          });
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            state.market.splice(idx, 1);
+            saveState();
+            updateBadges();
+            renderMarket();
+          });
+          box.appendChild(row);
         });
-        row.querySelector(".del-btn").addEventListener("click", () => {
-          state.market.splice(idx, 1);
-          saveState();
-          updateBadges();
-          renderMarket();
-        });
-        box.appendChild(row);
       });
     }
 
@@ -1671,6 +1719,7 @@
 
     function closeModal() {
       stopTimer();
+      releaseWakeLock();
       $("recipeModal").classList.remove("open");
     }
 
@@ -1693,6 +1742,7 @@
       const match = evaluateRecipe(r);
 
       if (state.cookMode) {
+        requestWakeLock();
         const pct = ((state.cookStep + 1) / r.steps.length) * 100;
         sheet.innerHTML = `
           <div class="modal-top">
@@ -1723,13 +1773,15 @@
               ${state.cookStep < r.steps.length - 1 ? "Sonraki Adım →" : "✓ Afiyet Olsun!"}
             </button>
           </div>
-          <div style="text-align:center; margin-top:12px;">
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn-ghost" id="btnWakeToggle" type="button">${keepAwakeEnabled ? "☀️ Ekran Açık: Açık" : "🌙 Ekran Açık: Kapalı"}</button>
             <button class="btn-ghost" id="btnExitCook" type="button">Malzeme Listesine Dön</button>
           </div>
         `;
 
         $("mClose").addEventListener("click", closeModal);
-        $("btnExitCook").addEventListener("click", () => { stopTimer(); state.cookMode = false; renderModal(); });
+        $("btnExitCook").addEventListener("click", () => { stopTimer(); releaseWakeLock(); state.cookMode = false; renderModal(); });
+        $("btnWakeToggle").addEventListener("click", () => { keepAwakeEnabled = !keepAwakeEnabled; if (keepAwakeEnabled) requestWakeLock(); else releaseWakeLock(); renderModal(); });
         $("btnPrevStep").addEventListener("click", () => { if (state.cookStep > 0) { state.cookStep--; renderModal(); } });
         $("btnNextStep").addEventListener("click", () => {
           if (state.cookStep < r.steps.length - 1) { state.cookStep++; renderModal(); }
