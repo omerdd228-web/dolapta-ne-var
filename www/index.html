@@ -134,6 +134,63 @@
       margin-bottom: 2px;
     }
 
+
+    .market-total-bar {
+      background: var(--primary-soft);
+      border: 1px solid rgba(45, 90, 61, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .market-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mq-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .mq-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .m-price-input {
+      width: 66px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      text-align: right;
+    }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
     .backup-card {
       margin-top: 18px;
       background: var(--surface);
@@ -899,17 +956,17 @@
           <button class="btn-ghost" id="btnClearPantry" type="button">✕ Temizle</button>
         </div>
 
+        <div class="backup-card" id="priorityBox" style="margin-top:0; margin-bottom:12px;">
+          <div class="cat-title" style="margin-bottom:6px;"><span>⏳</span><span>Önce Bunları Kullan</span></div>
+          <p class="section-sub" style="margin:0 0 10px;">Bozulmaya yakın ürünleri seç, onları kullanan tarifler en üste çıksın.</p>
+          <div class="chips-grid" id="priorityChips"></div>
+        </div>
         <div id="pantryCategories"></div>
 
         <div class="sticky-cta">
           <button class="btn-primary" id="btnGoRecipes" type="button">Ne Pişirebilirim? →</button>
         </div>
 
-        <div class="backup-card" id="priorityBox" style="margin-top:12px;">
-          <div class="cat-title" style="margin-bottom:6px;"><span>⏳</span><span>Önce Bunları Kullan</span></div>
-          <p class="section-sub" style="margin:0 0 10px;">Bozulmaya yakın ürünleri seç, onları kullanan tarifler en üste çıksın.</p>
-          <div class="chips-grid" id="priorityChips"></div>
-        </div>
 
         <div class="backup-card">
           <div class="cat-title" style="margin-bottom:6px;"><span>💾</span><span>Yedek &amp; Veri Taşıma</span></div>
@@ -965,6 +1022,7 @@
           <button class="btn-ghost" id="btnClearChecked" type="button">🗑 İşaretlileri Sil</button>
         </div>
 
+        <div class="market-total-bar" id="marketTotalBar"><span>Tahmini Toplam</span><span id="marketTotalVal">₺0,00</span></div>
         <div class="market-card" id="marketList"></div>
       </section>
 
@@ -1508,6 +1566,7 @@
       search: "",
       recipeSearch: "",
       priority: new Set(),
+      recipeNotes: {},
       theme: "light",
       currentTab: "viewPantry",
       activeRecipeId: null,
@@ -1526,6 +1585,7 @@
         if (Array.isArray(parsed.pantry)) state.pantry = new Set(parsed.pantry);
         if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
         if (Array.isArray(parsed.priority)) state.priority = new Set(parsed.priority);
+        if (parsed.recipeNotes && typeof parsed.recipeNotes === "object") state.recipeNotes = parsed.recipeNotes;
         if (Array.isArray(parsed.customRecipes)) state.customRecipes = parsed.customRecipes;
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
@@ -1541,7 +1601,9 @@
             pantry: Array.from(state.pantry),
             favorites: Array.from(state.favorites),
         priority: Array.from(state.priority),
+        recipeNotes: state.recipeNotes,
             priority: Array.from(state.priority),
+            recipeNotes: state.recipeNotes,
             customRecipes: state.customRecipes,
             market: state.market,
             plan: state.plan,
@@ -1625,7 +1687,7 @@
       if (!clean) return false;
       const exists = state.market.some((m) => m.name.toLowerCase() === clean.toLowerCase());
       if (exists) return false;
-      state.market.push({ name: clean, checked: false, source });
+      state.market.push({ name: clean, checked: false, source, qty: 1, price: "" });
       saveState();
       updateBadges();
       return true;
@@ -1806,6 +1868,16 @@
 
     function renderMarket() {
       const box = $("marketList");
+      const updateMarketTotal = () => {
+        const sum = state.market.reduce((acc, it) => {
+          const q = Number(it.qty) || 1;
+          const p = parseFloat(String(it.price || "").replace(",", ".")) || 0;
+          return acc + q * p;
+        }, 0);
+        const tv = $("marketTotalVal");
+        if (tv) tv.textContent = "₺" + sum.toFixed(2).replace(".", ",");
+      };
+      updateMarketTotal();
       if (state.market.length === 0) {
         box.innerHTML = `<div class="empty-state">Market listen tertemiz 🎉<br>Eksik malzemeleri tariflerden tek tıkla buraya gönderebilirsin.</div>`;
         return;
@@ -1828,6 +1900,8 @@
         g.entries.forEach(({ item, idx }) => {
           const row = document.createElement("div");
           row.className = `market-item ${item.checked ? "checked" : ""}`;
+          const qtyVal = Number(item.qty) || 1;
+          const priceVal = item.price !== undefined && item.price !== null ? item.price : "";
           row.innerHTML = `
             <div class="market-left">
               <div class="check-circle">✓</div>
@@ -1836,8 +1910,29 @@
                 <div class="market-source">${item.source || ""}</div>
               </div>
             </div>
-            <button class="del-btn" type="button" aria-label="Sil">✕</button>
+            <div class="market-controls">
+              <button class="mq-btn mq-minus" type="button" aria-label="Azalt">−</button>
+              <span class="mq-val">${qtyVal}</span>
+              <button class="mq-btn mq-plus" type="button" aria-label="Artır">+</button>
+              <input class="m-price-input" type="number" min="0" step="0.5" placeholder="₺" value="${priceVal}" aria-label="Fiyat" />
+              <button class="del-btn" type="button" aria-label="Sil">✕</button>
+            </div>
           `;
+          row.querySelector(".mq-minus").addEventListener("click", () => {
+            state.market[idx].qty = Math.max(1, (Number(state.market[idx].qty) || 1) - 1);
+            saveState();
+            renderMarket();
+          });
+          row.querySelector(".mq-plus").addEventListener("click", () => {
+            state.market[idx].qty = Math.min(99, (Number(state.market[idx].qty) || 1) + 1);
+            saveState();
+            renderMarket();
+          });
+          row.querySelector(".m-price-input").addEventListener("input", (ev) => {
+            state.market[idx].price = ev.target.value;
+            saveState();
+            updateMarketTotal();
+          });
           row.querySelector(".market-left").addEventListener("click", () => {
             state.market[idx].checked = !state.market[idx].checked;
             saveState();
@@ -2054,6 +2149,11 @@
             .join("")}
         </div>
 
+        <div class="note-box">
+          <div style="font-size:0.8rem; font-weight:800; color:var(--primary); margin-bottom:6px; text-transform:uppercase;">📝 Kişisel Mutfak Notum</div>
+          <textarea class="text-input" id="recipeNoteInput" rows="2" placeholder="Örn: Tuzu az koy, 5 dk daha fırınla..." style="font-size:0.86rem;">${state.recipeNotes[r.id] || ""}</textarea>
+        </div>
+
         <button class="btn-primary" id="btnStartCook" type="button" style="width:100%; margin-top:16px;">
           👩‍🍳 Adım Adım Pişirme Modunu Başlat
         </button>
@@ -2075,6 +2175,13 @@
             if (addToMarket(m.name, r.name)) added++;
           });
           toast(added > 0 ? `${added} eksik malzeme markete eklendi!` : "Hepsi zaten listende var.");
+        });
+      }
+      const noteEl = $("recipeNoteInput");
+      if (noteEl) {
+        noteEl.addEventListener("input", () => {
+          state.recipeNotes[r.id] = noteEl.value;
+          saveState();
         });
       }
       $("btnStartCook").addEventListener("click", () => {
@@ -2184,7 +2291,7 @@
 
     $("btnCopyMarket").addEventListener("click", () => {
       if (state.market.length === 0) { toast("Liste boş"); return; }
-      const txt = state.market.map((m) => `${m.checked ? "[x]" : "[ ]"} ${m.name}`).join("\n");
+      const txt = state.market.map((m) => `${m.checked ? "[x]" : "[ ]"} ${m.name} (x${Number(m.qty) || 1}${m.price ? " • ₺" + m.price : ""})`).join("\n");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => toast("Liste kopyalandı!")).catch(() => fallbackCopy(txt));
       } else {
@@ -2340,6 +2447,7 @@
           if (Array.isArray(data.pantry)) state.pantry = new Set(data.pantry);
           if (Array.isArray(data.favorites)) state.favorites = new Set(data.favorites);
           if (Array.isArray(data.priority)) state.priority = new Set(data.priority);
+          if (data.recipeNotes && typeof data.recipeNotes === "object") state.recipeNotes = data.recipeNotes;
           if (Array.isArray(data.customRecipes)) state.customRecipes = data.customRecipes;
           if (Array.isArray(data.market)) state.market = data.market;
           if (data.plan && typeof data.plan === "object") state.plan = data.plan;
