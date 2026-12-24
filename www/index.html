@@ -1055,6 +1055,10 @@
           <button class="btn-ghost" id="btnClearChecked" type="button">🗑 İşaretlileri Sil</button>
         </div>
 
+        <div class="backup-card" style="margin-top:0; margin-bottom:12px; padding:11px 12px;">
+          <div class="cat-title" style="margin-bottom:7px;"><span>⚡</span><span>Sık Alınanlar (Tek Tıkla Ekle)</span></div>
+          <div class="chips-grid" id="freqMarketChips"></div>
+        </div>
         <div class="market-total-bar" id="marketTotalBar"><span>Tahmini Toplam</span><span id="marketTotalVal">₺0,00</span></div>
         <div class="market-card" id="marketList"></div>
       </section>
@@ -1633,6 +1637,14 @@
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
         if (parsed.theme === "dark" || parsed.theme === "light") state.theme = parsed.theme;
+        // Eski kayıtlı ürünlerde yanlış 'adet' kalmışsa akıllı birimle güncelle
+        state.market = state.market.map((m) => {
+          const g = guessMarketUnit(m.name);
+          if (!m.unit || (m.unit === "adet" && g.unit !== "adet")) {
+            return { ...m, unit: g.unit, qty: g.qty };
+          }
+          return m;
+        });
       } catch (e) {}
     }
 
@@ -1740,23 +1752,45 @@
     };
     const UNIT_ORDER = ["adet", "gram", "kg", "lt", "paket"];
 
+    function normalizeTr(str) {
+      return (str || "")
+        .toLocaleLowerCase("tr")
+        .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+        .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .trim();
+    }
+
     function guessMarketUnit(name) {
-      const n = name.toLowerCase();
-      if (/zeytin|peynir|kaşar|kasar|kıyma|kiyma|sucuk|tavuk|et\b|pastırma|fıstık|fistik|ceviz|badem|fındık|findik|tahin|tuz|pul biber|karabiber|nane|kimyon|baharat|kuruyemiş|helva/.test(n)) {
-        return { unit: "gram", qty: 250 };
-      }
-      if (/domates|patates|soğan|sogan|biber|patlıcan|patlican|kabak|havuç|havuc|elma|muz|portakal|mandalina|salatalık|salatalik|mercimek|fasulye|pirinç|pirinc|bulgur|un\b|şeker|seker|nohut/.test(n)) {
-        return { unit: "kg", qty: 1 };
-      }
-      if (/süt|sut|yağ|yag|su\b|ayran|meyve suyu|sirke/.test(n)) {
-        return { unit: "lt", qty: 1 };
-      }
-      if (/yumurta|ekmek|limon|avokado|marul|sarımsak|sarimsak|simit|pide|muz/.test(n)) {
+      const n = normalizeTr(name);
+      const has = (re) => re.test(n);
+
+      // 1. Önce açık adet/paket/sıvı çakışmalarını temizle
+      if (has(/\b(yumurta|ekmek|lavaş|lavas|yufka|simit|pogaca|acma|pide|baget|limon|avokado|marul|kivircik|gobek|aysberg|maydanoz|dereotu|roka|tere|sarimsak|enginar|ananas|taze sogan)\b/)) {
         return { unit: "adet", qty: 1 };
       }
-      if (/salça|salca|yoğurt|yogurt|makarna|ton|tarhana|tereyağı|tereyagi|çay|cay|kahve|reçel|recel/.test(n)) {
+
+      // 2. Litre / Sıvılar
+      if (has(/\b(sut|ayran|kefir|sivi yag|zeytinyagi|aycicek yagi|misirozu|findik yagi|yag|su|soda|meyve suyu|salgam|sirke|nar eksisi|limonata|krema)\b/) && !has(/tereyag/)) {
+        return { unit: "lt", qty: 1 };
+      }
+
+      // 3. Paket / Kutu / Kavanoz
+      if (has(/\b(makarna|eriste|sehriye|kuskus|tarhana|salca|yogurt|ton baligi|ton|konserve|misir konserve|cay|kahve|recel|bal|cikolata|biskuvi|kraker|cips|gofret|ketcap|mayonez|hardal|soya sos|bulyon|hazir corba|puding|krem santi|pecete|tuvalet kagidi|havlu kagit|deterjan|sabun|sampuan|bulasik|camasir)\b/)) {
         return { unit: "paket", qty: 1 };
       }
+
+      // 4. Gramlık ürünler (250 g başlayıp 50 g artar)
+      if (has(/\b(yulaf|musli|granola|chia|keten|susam|corek otu|hindistan cevizi|kakao|nisasta|irmik|misir unu|galeta unu|kuru uzum|kus uzumu|hurma|kuru kayisi|kuru incir|zeytin|peynir|beyaz peynir|kasar|lor|tulum|mozzarella|parmesan|labne|krem peynir|tereyagi|tereyag|margarin|kiyma|sucuk|salam|sosis|pastirma|kavurma|jambon|tavuk|tavuk gogsu|but|kanat|hindi|biftek|kusbasi|kofte|balik|somon|levrek|hamsi|ceviz|badem|findik|fistik|kaju|leblebi|cekirdek|tahin|helva|lokum|pekmez|mantar|zencefil|tuz|pul biber|karabiber|kimyon|kekik|nane|sumak|tarcin|zerdecal|kori|isot|baharat|vanilya|kabartma tozu|maya)\b/)) {
+        return { unit: "gram", qty: 250 };
+      }
+
+      // 5. Kiloluk sebze, meyve ve bakliyat (1 kg başlayıp 0,5 kg artar)
+      if (has(/\b(domates|ceri|patates|sogan|biber|kapya|sivri|carliston|patlican|kabak|havuc|salatalik|taze fasulye|fasulye|bezelye|barbunya|ispanak|pirasa|brokoli|karnabahar|lahana|kereviz|turp|pancar|elma|armut|muz|portakal|mandalina|nar|uzum|seftali|kayisi|kiraz|visne|cilek|karpuz|kavun|erik|incir|kivi|mercimek|nohut|pirinc|bulgur|un|seker)\b/)) {
+        return { unit: "kg", qty: 1 };
+      }
+
+      // Bilinmeyen tekil/genel kelimeler için varsayılan (kuru gıda kokusu yoksa adet)
       return { unit: "adet", qty: 1 };
     }
 
@@ -2002,7 +2036,35 @@
       return { icon: "🛍️", name: "Diğer Ürünler" };
     }
 
+
+    // ---------------- Frequent Market Items Bar ----------------
+    const FREQ_ITEMS = ["Süt", "Yumurta", "Ekmek", "Domates", "Soğan", "Yoğurt", "Zeytin", "Beyaz Peynir", "Yulaf"];
+    function renderFreqMarket() {
+      const wrap = $("freqMarketChips");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      FREQ_ITEMS.forEach((name) => {
+        const already = state.market.some((m) => m.name.toLowerCase() === name.toLowerCase());
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `ing-chip ${already ? "selected" : ""}`;
+        b.style.padding = "6px 11px";
+        b.style.fontSize = "0.8rem";
+        b.textContent = already ? `✓ ${name}` : `+ ${name}`;
+        b.addEventListener("click", () => {
+          if (addToMarket(name, "Sık alınanlar")) {
+            renderMarket();
+            toast(`${name} listeye eklendi!`);
+          } else {
+            toast(`${name} zaten listende var`);
+          }
+        });
+        wrap.appendChild(b);
+      });
+    }
+
     function renderMarket() {
+      renderFreqMarket();
       const box = $("marketList");
       const updateMarketTotal = () => {
         const sum = state.market.reduce((acc, it) => {
