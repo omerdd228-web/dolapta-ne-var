@@ -803,6 +803,7 @@
             <h2 class="section-title">Önerilen Tarifler</h2>
             <p class="section-sub" id="recipesSummary">Dolabındaki malzemelere göre en uyumlu yemekler üstte.</p>
           </div>
+          <button class="btn-primary" id="btnOpenAddRecipe" type="button" style="padding:8px 13px; font-size:0.82rem;">+ Tarif Ekle</button>
         </div>
 
         <div class="quick-row" id="filterRow">
@@ -880,6 +881,33 @@
   <!-- Recipe Detail & Cook Mode Modal -->
   <div class="modal-bg" id="recipeModal">
     <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+    <!-- Add Custom Recipe Modal -->
+  <div class="modal-bg" id="addRecipeModal">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <div>
+          <div style="font-size:0.78rem; color:var(--primary); font-weight:800; text-transform:uppercase;">Kendi Tarifini Kaydet</div>
+          <h2 style="margin:2px 0 0; font-size:1.3rem;">Yeni Tarif Ekle</h2>
+        </div>
+        <button class="close-btn" id="btnCloseAddRecipe" type="button">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input class="text-input" id="crName" type="text" placeholder="Tarif adı (ör. Anne Köftesi)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <input class="text-input" id="crEmoji" type="text" value="🍽️" placeholder="Emoji" />
+          <input class="text-input" id="crTime" type="number" min="5" max="240" value="25" placeholder="Süre (dk)" />
+          <input class="text-input" id="crServings" type="number" min="1" max="12" value="2" placeholder="Kişi" />
+        </div>
+        <input class="text-input" id="crIngredients" type="text" placeholder="Malzemeler (virgülle ayır: Yumurta, Domates, Peynir)" />
+        <textarea class="text-input" id="crSteps" rows="4" placeholder="Hazırlanış adımları (her satıra bir adım yaz)"></textarea>
+        <label style="font-size:0.86rem; display:flex; align-items:center; gap:6px; color:var(--muted);">
+          <input type="checkbox" id="crVeg" /> Et siz / Vejetaryen tarif
+        </label>
+        <button class="btn-primary" id="btnSaveCustomRecipe" type="button" style="width:100%;">💾 Tarifi Kaydet</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1168,6 +1196,172 @@
           "Salçayı ekle, ardından haşlanmış fasulyeyi ve sıcak suyunu kat.",
           "Kısık ateşte sos kıvam alana dek yaklaşık 20 dakika pişir."
         ]
+      },
+      {
+        id: "kisir",
+        name: "Pratik Ev Kısırı",
+        emoji: "🥗",
+        time: 20,
+        servings: 4,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Bulgur", qty: 2, unit: "su bardağı" },
+          { name: "Salça", qty: 1.5, unit: "yemek kaşığı" },
+          { name: "Domates", qty: 2, unit: "adet" },
+          { name: "Maydanoz", qty: 1, unit: "demet" },
+          { name: "Limon", qty: 1, unit: "adet" },
+          { name: "Zeytinyağı", qty: 3, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "İnce bulguru 2 bardak sıcak suyla ıslatıp kapağını kapat ve 10 dakika şişmeye bırak.",
+          "Salça, zeytinyağı, limon suyu ve tuzu ekleyip iyice yoğur.",
+          "İnce doğradığın domates ve maydanozu karıştırarak servis et."
+        ]
+      },
+      {
+        id: "saksuka",
+        name: "Domates Soslu Şakşuka",
+        emoji: "🍆",
+        time: 25,
+        servings: 3,
+        tags: ["budget", "veg"],
+        ingredients: [
+          { name: "Patlıcan", qty: 2, unit: "adet" },
+          { name: "Biber", qty: 2, unit: "adet" },
+          { name: "Domates", qty: 3, unit: "adet" },
+          { name: "Sarımsak", qty: 2, unit: "diş" },
+          { name: "Sıvı Yağ", qty: 4, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Küp doğranmış patlıcan ve biberleri kızgın yağda yumuşayıp kızarana dek pişir.",
+          "Ayrı tavada sarımsak ve rendelenmiş domatesi tuzla 8 dakika kaynatıp sos yap.",
+          "Sebzelerin üzerine sıcak domates sosunu gezdirip servis et."
+        ]
+      },
+      {
+        id: "yayla_corbasi",
+        name: "Naneli Yayla Çorbası",
+        emoji: "🥣",
+        time: 20,
+        servings: 4,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Pirinç", qty: 0.5, unit: "su bardağı" },
+          { name: "Yoğurt", qty: 1.5, unit: "su bardağı" },
+          { name: "Yumurta", qty: 1, unit: "adet" },
+          { name: "Un", qty: 1, unit: "yemek kaşığı" },
+          { name: "Tereyağı", qty: 1, unit: "yemek kaşığı" },
+          { name: "Nane", qty: 1, unit: "tatlı kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Pirinci 4 bardak suda yumuşayana kadar haşla.",
+          "Yoğurt, yumurta ve unu çırp; sıcak sudan bir kepçe ekleyip tencereye yavaşça dök.",
+          "Kaynadıktan sonra tuzu ekle, üzerine kızdırılmış tereyağı ve nane gezdir."
+        ]
+      },
+      {
+        id: "firin_sebze",
+        name: "Baharatlı Fırın Sebze",
+        emoji: "🥕",
+        time: 30,
+        servings: 3,
+        tags: ["budget", "veg"],
+        ingredients: [
+          { name: "Patates", qty: 2, unit: "adet" },
+          { name: "Kabak", qty: 1, unit: "adet" },
+          { name: "Havuç", qty: 2, unit: "adet" },
+          { name: "Zeytinyağı", qty: 3, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Pul Biber", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Tüm sebzeleri aynı boyda elma dilimi şeklinde doğra.",
+          "Zeytinyağı, tuz ve pul biberle harmanlayıp tepsiye tek kat yay.",
+          "200°C fırında kenarları kızarana kadar yaklaşık 25 dakika pişir."
+        ]
+      },
+      {
+        id: "kabak_sote",
+        name: "Yoğurtlu Kabak Kavurma",
+        emoji: "🥒",
+        time: 18,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Kabak", qty: 2, unit: "adet" },
+          { name: "Yoğurt", qty: 1, unit: "su bardağı" },
+          { name: "Sarımsak", qty: 1, unit: "diş" },
+          { name: "Zeytinyağı", qty: 2, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" },
+          { name: "Nane", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Kabakları yarım ay şeklinde ince doğra, zeytinyağında yüksek ateşte sotele.",
+          "Ilıyınca tabağa alıp üzerine sarımsaklı yoğurt gezdir.",
+          "Kuru nane serperek servis et."
+        ]
+      },
+      {
+        id: "pirinc_pilavi",
+        name: "Tereyağlı Pirinç Pilavı",
+        emoji: "🍚",
+        time: 22,
+        servings: 4,
+        tags: ["budget", "veg"],
+        ingredients: [
+          { name: "Pirinç", qty: 1.5, unit: "su bardağı" },
+          { name: "Tereyağı", qty: 2, unit: "yemek kaşığı" },
+          { name: "Sıvı Yağ", qty: 1, unit: "yemek kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Pirinci ılık suda 10 dakika bekletip süz.",
+          "Tereyağı ve sıvı yağda pirinci şeffaflaşana dek 3 dakika kavur.",
+          "2.5 bardak sıcak su ve tuz ekleyip kısık ateşte suyunu çekene dek pişir, 10 dakika dinlendir."
+        ]
+      },
+      {
+        id: "peynirli_tost",
+        name: "Çıtır Beyaz Peynirli Tost",
+        emoji: "🥪",
+        time: 10,
+        servings: 1,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Ekmek", qty: 2, unit: "dilim" },
+          { name: "Beyaz Peynir", qty: 50, unit: "g" },
+          { name: "Domates", qty: 1, unit: "adet" },
+          { name: "Tereyağı", qty: 1, unit: "tatlı kaşığı" },
+          { name: "Pul Biber", qty: 0.5, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Ekmek dilimlerinin arasına beyaz peynir, ince domates dilimleri ve pul biber koy.",
+          "Dış yüzeylerine ince tereyağı sür.",
+          "Tost makinesinde veya tavada her iki yüzü kızarana dek bastır."
+        ]
+      },
+      {
+        id: "baharatli_patates",
+        name: "Tavada Baharatlı Patates",
+        emoji: "🍟",
+        time: 20,
+        servings: 2,
+        tags: ["fast", "budget", "veg"],
+        ingredients: [
+          { name: "Patates", qty: 3, unit: "adet" },
+          { name: "Sıvı Yağ", qty: 3, unit: "yemek kaşığı" },
+          { name: "Kimyon", qty: 1, unit: "çay kaşığı" },
+          { name: "Pul Biber", qty: 1, unit: "çay kaşığı" },
+          { name: "Tuz", qty: 1, unit: "çay kaşığı" }
+        ],
+        steps: [
+          "Patatesleri ince küp doğrayıp yağda kapağı açık şekilde kızart.",
+          "Yumuşayınca tuz, kimyon ve pul biberi ekleyip 2 dakika daha çevir.",
+          "Sıcak olarak hemen servis et."
+        ]
       }
     ];
 
@@ -1179,6 +1373,7 @@
     const state = {
       pantry: new Set(["Yumurta", "Domates", "Biber", "Makarna", "Yoğurt", "Sarımsak", "Zeytinyağı", "Tuz", "Pul Biber", "Salça"]),
       favorites: new Set(),
+      customRecipes: [],
       market: [], // { name, checked, source }
       plan: {}, // { Pazartesi: recipeId }
       filter: "all",
@@ -1198,6 +1393,7 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.pantry)) state.pantry = new Set(parsed.pantry);
         if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
+        if (Array.isArray(parsed.customRecipes)) state.customRecipes = parsed.customRecipes;
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
       } catch (e) {}
@@ -1210,6 +1406,7 @@
           JSON.stringify({
             pantry: Array.from(state.pantry),
             favorites: Array.from(state.favorites),
+            customRecipes: state.customRecipes,
             market: state.market,
             plan: state.plan
           })
@@ -1249,6 +1446,8 @@
     }
 
     // ---------------- Matching Logic ----------------
+    function getAllRecipes() { return [...state.customRecipes, ...RECIPES]; }
+
     function evaluateRecipe(recipe) {
       const total = recipe.ingredients.length;
       const have = [];
@@ -1325,7 +1524,7 @@
       const grid = $("recipeGrid");
       grid.innerHTML = "";
 
-      let list = RECIPES.map((r) => ({ recipe: r, match: evaluateRecipe(r) }));
+      let list = getAllRecipes().map((r) => ({ recipe: r, match: evaluateRecipe(r) }));
 
       if (state.filter === "fast") list = list.filter((x) => x.recipe.time <= 20);
       else if (state.filter === "budget") list = list.filter((x) => x.recipe.tags.includes("budget"));
@@ -1436,7 +1635,7 @@
         const sel = document.createElement("select");
         sel.className = "plan-select";
         sel.innerHTML = `<option value="">— Seçilmedi —</option>` +
-          RECIPES.map((r) => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
+          getAllRecipes().map((r) => `<option value="${r.id}">${r.emoji} ${r.name}</option>`).join("");
         sel.value = state.plan[day] || "";
         sel.addEventListener("change", () => {
           state.plan[day] = sel.value;
@@ -1458,7 +1657,7 @@
     }
 
     function openRecipeModal(id) {
-      const r = RECIPES.find((x) => x.id === id);
+      const r = getAllRecipes().find((x) => x.id === id);
       if (!r) return;
       stopTimer();
       state.activeRecipeId = id;
@@ -1487,7 +1686,7 @@
     }
 
     function renderModal() {
-      const r = RECIPES.find((x) => x.id === state.activeRecipeId);
+      const r = getAllRecipes().find((x) => x.id === state.activeRecipeId);
       if (!r) return;
       const sheet = $("modalSheet");
       const scale = state.modalServings / r.servings;
@@ -1625,6 +1824,7 @@
         <button class="btn-primary" id="btnStartCook" type="button" style="width:100%; margin-top:16px;">
           👩‍🍳 Adım Adım Pişirme Modunu Başlat
         </button>
+        ${r.isCustom ? `<button class="btn-ghost" id="btnDeleteCustom" type="button" style="width:100%; margin-top:10px; color:#b8382c; border-color:#e8b4af;">🗑 Bu Kendi Tarifimi Sil</button>` : ""}
       `;
 
       $("mClose").addEventListener("click", closeModal);
@@ -1649,6 +1849,16 @@
         state.cookStep = 0;
         renderModal();
       });
+      const delCustom = $("btnDeleteCustom");
+      if (delCustom) {
+        delCustom.addEventListener("click", () => {
+          state.customRecipes = state.customRecipes.filter((cr) => cr.id !== r.id);
+          saveState();
+          closeModal();
+          renderRecipes();
+          toast("Tarif silindi.");
+        });
+      }
     }
 
     // ---------------- Navigation & Event Wiring ----------------
@@ -1757,7 +1967,7 @@
     });
 
     $("btnRandomPlan").addEventListener("click", () => {
-      const pool = [...RECIPES].sort(() => Math.random() - 0.5);
+      const pool = [...getAllRecipes()].sort(() => Math.random() - 0.5);
       DAYS.forEach((d, i) => {
         state.plan[d] = pool[i % pool.length].id;
       });
@@ -1770,7 +1980,7 @@
       DAYS.forEach((d) => {
         const rid = state.plan[d];
         if (!rid) return;
-        const r = RECIPES.find((x) => x.id === rid);
+        const r = getAllRecipes().find((x) => x.id === rid);
         if (!r) return;
         const m = evaluateRecipe(r);
         m.missing.forEach((ing) => {
@@ -1782,6 +1992,59 @@
 
     $("recipeModal").addEventListener("click", (e) => {
       if (e.target === $("recipeModal")) closeModal();
+    });
+
+
+    // Custom Recipe Modal
+    function openAddRecipeModal() {
+      $("crName").value = "";
+      $("crEmoji").value = "🍽️";
+      $("crTime").value = "25";
+      $("crServings").value = "2";
+      $("crIngredients").value = "";
+      $("crSteps").value = "";
+      $("crVeg").checked = false;
+      $("addRecipeModal").classList.add("open");
+    }
+    function closeAddRecipeModal() {
+      $("addRecipeModal").classList.remove("open");
+    }
+    $("btnOpenAddRecipe").addEventListener("click", openAddRecipeModal);
+    $("btnCloseAddRecipe").addEventListener("click", closeAddRecipeModal);
+    $("addRecipeModal").addEventListener("click", (e) => {
+      if (e.target === $("addRecipeModal")) closeAddRecipeModal();
+    });
+    $("btnSaveCustomRecipe").addEventListener("click", () => {
+      const name = $("crName").value.trim();
+      const rawIng = $("crIngredients").value.trim();
+      const rawSteps = $("crSteps").value.trim();
+      if (!name || !rawIng) {
+        toast("Tarif adı ve en az 1 malzeme yazmalısın.");
+        return;
+      }
+      const ingredients = rawIng.split(",").map((x) => x.trim()).filter(Boolean).map((n) => ({ name: n, qty: 1, unit: "ölçü" }));
+      const steps = rawSteps ? rawSteps.split("\n").map((x) => x.trim()).filter(Boolean) : ["Malzemeleri hazırlayıp afiyetle pişir."];
+      const time = Math.max(5, Math.min(240, parseInt($("crTime").value, 10) || 25));
+      const servings = Math.max(1, Math.min(12, parseInt($("crServings").value, 10) || 2));
+      const tags = [];
+      if (time <= 20) tags.push("fast");
+      if ($("crVeg").checked) tags.push("veg");
+
+      state.customRecipes.unshift({
+        id: "custom_" + Date.now(),
+        name,
+        emoji: ($("crEmoji").value || "🍽️").trim().slice(0, 2) || "🍽️",
+        time,
+        servings,
+        tags,
+        ingredients,
+        steps,
+        isCustom: true
+      });
+      saveState();
+      closeAddRecipeModal();
+      renderRecipes();
+      toast(`"${name}" tariflerine eklendi!`);
     });
 
     // Init
