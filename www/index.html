@@ -102,6 +102,38 @@
       transform: scale(0.9);
     }
 
+
+    .ing-chip.priority {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .prio-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prio-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .prio-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
     .backup-card {
       margin-top: 18px;
       background: var(--surface);
@@ -873,6 +905,12 @@
           <button class="btn-primary" id="btnGoRecipes" type="button">Ne Pişirebilirim? →</button>
         </div>
 
+        <div class="backup-card" id="priorityBox" style="margin-top:12px;">
+          <div class="cat-title" style="margin-bottom:6px;"><span>⏳</span><span>Önce Bunları Kullan</span></div>
+          <p class="section-sub" style="margin:0 0 10px;">Bozulmaya yakın ürünleri seç, onları kullanan tarifler en üste çıksın.</p>
+          <div class="chips-grid" id="priorityChips"></div>
+        </div>
+
         <div class="backup-card">
           <div class="cat-title" style="margin-bottom:6px;"><span>💾</span><span>Yedek &amp; Veri Taşıma</span></div>
           <p class="section-sub" style="margin:0 0 10px;">Telefon değiştirirsen kendi tariflerin ve dolap listen kaybolmasın.</p>
@@ -895,6 +933,7 @@
           <button class="btn-primary" id="btnOpenAddRecipe" type="button" style="padding:8px 13px; font-size:0.82rem;">+ Tarif Ekle</button>
         </div>
 
+        <input class="search-input" id="recipeSearch" type="search" placeholder="Tarif veya malzeme ara... (ör. tavuk, çorba, makarna)" style="margin-bottom:4px;" />
         <div class="quick-row" id="filterRow">
           <button class="btn-ghost active" data-filter="all" type="button">Tümü</button>
           <button class="btn-ghost" data-filter="fast" type="button">⚡ 20 Dk Altı</button>
@@ -1467,6 +1506,8 @@
       plan: {}, // { Pazartesi: recipeId }
       filter: "all",
       search: "",
+      recipeSearch: "",
+      priority: new Set(),
       theme: "light",
       currentTab: "viewPantry",
       activeRecipeId: null,
@@ -1484,6 +1525,7 @@
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.pantry)) state.pantry = new Set(parsed.pantry);
         if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
+        if (Array.isArray(parsed.priority)) state.priority = new Set(parsed.priority);
         if (Array.isArray(parsed.customRecipes)) state.customRecipes = parsed.customRecipes;
         if (Array.isArray(parsed.market)) state.market = parsed.market;
         if (parsed.plan && typeof parsed.plan === "object") state.plan = parsed.plan;
@@ -1498,6 +1540,8 @@
           JSON.stringify({
             pantry: Array.from(state.pantry),
             favorites: Array.from(state.favorites),
+        priority: Array.from(state.priority),
+            priority: Array.from(state.priority),
             customRecipes: state.customRecipes,
             market: state.market,
             plan: state.plan,
@@ -1615,11 +1659,16 @@
           const btn = document.createElement("button");
           btn.type = "button";
           const sel = state.pantry.has(item);
-          btn.className = `ing-chip ${sel ? "selected" : ""}`;
-          btn.textContent = sel ? `✓ ${item}` : item;
+          const isPrio = sel && state.priority.has(item);
+          btn.className = `ing-chip ${sel ? "selected" : ""} ${isPrio ? "priority" : ""}`;
+          btn.textContent = isPrio ? `⏳ ${item}` : (sel ? `✓ ${item}` : item);
           btn.addEventListener("click", () => {
-            if (state.pantry.has(item)) state.pantry.delete(item);
-            else state.pantry.add(item);
+            if (state.pantry.has(item)) {
+              state.pantry.delete(item);
+              state.priority.delete(item);
+            } else {
+              state.pantry.add(item);
+            }
             saveState();
             updateBadges();
             renderPantry();
@@ -1634,20 +1683,58 @@
       if (!wrap.children.length) {
         wrap.innerHTML = `<div class="empty-state">Aradığın malzeme bulunamadı.</div>`;
       }
+      renderPriorityBox();
+    }
+
+    function renderPriorityBox() {
+      const box = $("priorityBox");
+      const chips = $("priorityChips");
+      const items = Array.from(state.pantry);
+      if (items.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      chips.innerHTML = "";
+      items.forEach((item) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const act = state.priority.has(item);
+        b.className = `prio-pill ${act ? "active" : ""}`;
+        b.textContent = act ? `⏳ ${item}` : item;
+        b.addEventListener("click", () => {
+          if (state.priority.has(item)) state.priority.delete(item);
+          else state.priority.add(item);
+          saveState();
+          renderPantry();
+        });
+        chips.appendChild(b);
+      });
     }
 
     function renderRecipes() {
       const grid = $("recipeGrid");
       grid.innerHTML = "";
 
-      let list = getAllRecipes().map((r) => ({ recipe: r, match: evaluateRecipe(r) }));
+      const rq = state.recipeSearch.trim().toLowerCase();
+      let list = getAllRecipes().map((r) => {
+        const prioHits = r.ingredients.filter((ing) => state.priority.has(ing.name)).map((ing) => ing.name);
+        return { recipe: r, match: evaluateRecipe(r), prioHits };
+      });
+
+      if (rq) {
+        list = list.filter(({ recipe }) =>
+          recipe.name.toLowerCase().includes(rq) ||
+          recipe.ingredients.some((ing) => ing.name.toLowerCase().includes(rq))
+        );
+      }
 
       if (state.filter === "fast") list = list.filter((x) => x.recipe.time <= 20);
       else if (state.filter === "budget") list = list.filter((x) => x.recipe.tags.includes("budget"));
       else if (state.filter === "veg") list = list.filter((x) => x.recipe.tags.includes("veg"));
       else if (state.filter === "fav") list = list.filter((x) => state.favorites.has(x.recipe.id));
 
-      list.sort((a, b) => b.match.pct - a.match.pct || a.recipe.time - b.recipe.time);
+      list.sort((a, b) => (b.prioHits.length - a.prioHits.length) || (b.match.pct - a.match.pct) || (a.recipe.time - b.recipe.time));
 
       const readyCount = list.filter((x) => x.match.missing.length === 0).length;
       $("recipesSummary").textContent =
@@ -1660,7 +1747,7 @@
         return;
       }
 
-      list.forEach(({ recipe, match }) => {
+      list.forEach(({ recipe, match, prioHits }) => {
         const isReady = match.missing.length === 0;
         const isFav = state.favorites.has(recipe.id);
 
@@ -1677,6 +1764,7 @@
             </div>
           </div>
           <div class="recipe-body">
+            ${prioHits.length > 0 ? `<div class="prio-tag">⏳ Öncelikli: ${prioHits.join(", ")}</div>` : ""}
             <h3 class="recipe-name">${recipe.name}</h3>
             <div class="recipe-meta">
               <span>⏱ ${recipe.time} dk</span>
@@ -2027,6 +2115,11 @@
 
     $("btnGoRecipes").addEventListener("click", () => switchTab("viewRecipes"));
 
+    $("recipeSearch").addEventListener("input", (e) => {
+      state.recipeSearch = e.target.value;
+      renderRecipes();
+    });
+
     $("ingSearch").addEventListener("input", (e) => {
       state.search = e.target.value;
       renderPantry();
@@ -2046,6 +2139,7 @@
 
     $("btnClearPantry").addEventListener("click", () => {
       state.pantry.clear();
+      state.priority.clear();
       saveState(); updateBadges(); renderPantry();
       toast("Dolap temizlendi.");
     });
@@ -2245,6 +2339,7 @@
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.pantry)) state.pantry = new Set(data.pantry);
           if (Array.isArray(data.favorites)) state.favorites = new Set(data.favorites);
+          if (Array.isArray(data.priority)) state.priority = new Set(data.priority);
           if (Array.isArray(data.customRecipes)) state.customRecipes = data.customRecipes;
           if (Array.isArray(data.market)) state.market = data.market;
           if (data.plan && typeof data.plan === "object") state.plan = data.plan;
